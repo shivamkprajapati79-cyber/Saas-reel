@@ -1,0 +1,166 @@
+import json, os, subprocess
+import whisper
+from playwright.sync_api import sync_playwright
+
+model = whisper.load_model("base")
+result = model.transcribe("voice.mp3", word_timestamps=True)
+
+captions = []
+for seg in result["segments"]:
+    words = seg.get("words", [])
+    for i in range(0, len(words), 3):
+        chunk = words[i:i+3]
+        if chunk:
+            captions.append({
+                "start": chunk[0]["start"],
+                "end": chunk[-1]["end"],
+                "words": [w["word"].strip() for w in chunk]
+            })
+
+with open("scenes.json", "r", encoding="utf-8") as f:
+    config = json.load(f)
+
+dur_cmd = subprocess.check_output([
+    "ffprobe", "-v", "error", "-show_entries", "format=duration",
+    "-of", "default=noprint_wrappers=1:nokey=1", "voice.mp3"
+])
+total_duration = float(dur_cmd.strip())
+fps = 30
+total_frames = int(total_duration * fps)
+
+os.makedirs("frames", exist_ok=True)
+
+html_template = f"""
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }}
+  body {{
+    width: 1080px; height: 1920px; background: #FAF8F5; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 90px 60px;
+    background-image: radial-gradient(#E5E0D8 2px, transparent 2px);
+    background-size: 48px 48px;
+  }}
+  .header-pill {{
+    background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 999px;
+    padding: 18px 42px; font-size: 28px; font-weight: 800; color: #1E293B;
+    letter-spacing: 1.5px; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    margin-bottom: 45px;
+  }}
+  .caption-card {{
+    width: 100%; min-height: 220px; background: #FFFFFF; border-radius: 36px;
+    padding: 40px; display: flex; align-items: center; justify-content: center;
+    text-align: center; box-shadow: 0 20px 50px rgba(15,23,42,0.08);
+    border: 2px solid #F1F5F9; margin-bottom: 80px;
+  }}
+  .caption-text {{ font-size: 58px; font-weight: 900; color: #0F172A; line-height: 1.25; }}
+  .caption-text span.highlight {{ color: #2563EB; }}
+  .stage {{
+    width: 100%; flex: 1; display: flex; align-items: center; justify-content: center;
+  }}
+  .ui-card {{
+    width: 920px; background: #FFFFFF; border-radius: 42px; padding: 65px 50px;
+    box-shadow: 0 30px 70px rgba(15,23,42,0.12); border: 2px solid #E2E8F0;
+    text-align: center;
+  }}
+  .badge {{
+    display: inline-block; background: #EFF6FF; color: #2563EB; font-weight: 800;
+    font-size: 26px; padding: 12px 28px; border-radius: 999px; margin-bottom: 30px;
+  }}
+  .big-num {{ font-size: 120px; font-weight: 900; color: #0F172A; margin: 20px 0; }}
+  .subtext {{ font-size: 38px; color: #475569; font-weight: 600; }}
+  .terminal {{
+    width: 920px; background: #0F172A; color: #F8FAFC; border-radius: 32px;
+    padding: 45px; text-align: left; font-family: monospace;
+    box-shadow: 0 30px 70px rgba(15,23,42,0.25);
+  }}
+  .dots {{ display: flex; gap: 12px; margin-bottom: 30px; }}
+  .dot {{ width: 20px; height: 20px; border-radius: 50%; }}
+  .cmd {{ font-size: 34px; color: #38BDF8; margin-bottom: 20px; }}
+  .out {{ font-size: 30px; color: #4ADE80; }}
+  .flow-box {{
+    background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 24px;
+    padding: 32px; font-size: 40px; font-weight: 800; color: #0F172A; margin: 20px 0;
+  }}
+  .arrow {{ font-size: 50px; color: #2563EB; font-weight: 900; }}
+  .cta-btn {{
+    display: inline-block; background: #2563EB; color: #FFFFFF; font-size: 42px;
+    font-weight: 800; padding: 28px 65px; border-radius: 999px; margin-top: 35px;
+    box-shadow: 0 15px 35px rgba(37,99,235,0.35);
+  }}
+</style>
+</head>
+<body>
+  <div class="header-pill">{config['header_title']}</div>
+  <div class="caption-card"><div class="caption-text" id="cap"></div></div>
+  <div class="stage" id="stage"></div>
+  <script>
+    const captions = {json.dumps(captions)};
+    const scenes = {json.dumps(config['scenes'])};
+    window.renderAt = function(t) {{
+      const capEl = document.getElementById('cap');
+      const activeCap = captions.find(c => t >= c.start && t <= c.end);
+      if (activeCap) {{
+        capEl.innerHTML = activeCap.words.map((w, idx) =>
+          idx === activeCap.words.length - 1 ? `<span class="highlight">${{w}}</span>` : w
+        ).join(' ');
+      }} else {{
+        capEl.innerHTML = '';
+      }}
+      const stageEl = document.getElementById('stage');
+      const s = scenes.find(sc => t >= sc.start && t < sc.end) || scenes[scenes.length - 1];
+      const age = Math.max(0, t - s.start);
+      const scale = age < 0.25 ? (0.88 + 0.12 * (age / 0.25)) : 1.0;
+      if (s.type === 'stat_card') {{
+        stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
+          <div class="badge">${{s.badge}}</div>
+          <div class="big-num">${{s.big_number}}</div>
+          <div class="subtext">${{s.subtext}}</div>
+        </div>`;
+      }} else if (s.type === 'flow_card') {{
+        stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
+          <div class="badge">${{s.status}}</div>
+          <div class="flow-box">${{s.from_label}}</div>
+          <div class="arrow">↓</div>
+          <div class="flow-box" style="border-color:#2563EB;color:#2563EB;">${{s.to_label}}</div>
+        </div>`;
+      }} else if (s.type === 'terminal_card') {{
+        const chars = Math.min(s.command.length, Math.floor(age * 28));
+        const typed = s.command.slice(0, chars);
+        const showOut = chars >= s.command.length ? `<div class="out">${{s.output}}</div>` : '';
+        stageEl.innerHTML = `<div class="terminal" style="transform:scale(${{scale}})">
+          <div class="dots"><div class="dot" style="background:#EF4444"></div><div class="dot" style="background:#F59E0B"></div><div class="dot" style="background:#10B981"></div></div>
+          <div class="cmd">$ ${{typed}}▌</div>${{showOut}}
+        </div>`;
+      }} else if (s.type === 'cta_card') {{
+        stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
+          <div class="big-num" style="font-size:64px;">${{s.handle}}</div>
+          <div class="cta-btn">${{s.button_text}}</div>
+        </div>`;
+      }}
+    }};
+  </script>
+</body>
+</html>
+"""
+
+with open("template.html", "w", encoding="utf-8") as f:
+    f.write(html_template)
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={"width": 1080, "height": 1920})
+    page.goto("file://" + os.path.abspath("template.html"))
+    for frame in range(total_frames):
+        t = frame / fps
+        page.evaluate(f"window.renderAt({t})")
+        page.screenshot(path=f"frames/frame_{frame:05d}.png")
+    browser.close()
+
+subprocess.run([
+    "ffmpeg", "-y", "-framerate", str(fps), "-i", "frames/frame_%05d.png",
+    "-i", "voice.mp3", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+    "-c:a", "aac", "-shortest", "final_reel.mp4"
+], check=True)
