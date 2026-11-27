@@ -1,0 +1,23 @@
+name: Render Reel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install openai-whisper playwright
+          playwright install chromium
+      - name: Render Video
+        run: python "Render. Py"
+      - name: Upload Final MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-reel
+          path: final_reel.mp4
+          
