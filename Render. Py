@@ -1,5 +1,7 @@
 import base64, glob, json, math, os, re, subprocess
 from faster_whisper import WhisperModel
+from indic_transliteration import sanscript
+from indic_transliteration.sanscript import transliterate
 from playwright.sync_api import sync_playwright
 
 def load_screenshot(base_name):
@@ -12,23 +14,13 @@ def load_screenshot(base_name):
     with open(path, "rb") as f:
         return f"data:{mime};base64," + base64.b64encode(f.read()).decode("utf-8")
 
-# Safety fallback: agar koi character Devnagri aa bhi jaye toh Hinglish Roman ban jaye
-DEV_MAP = {
-    'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ए':'e','ऐ':'ai','ओ':'o','औ':'au',
-    'क':'k','ख':'kh','ग':'g','घ':'gh','च':'ch','छ':'chh','ज':'j','झ':'jh','ट':'t','ठ':'th',
-    'ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph',
-    'ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h',
-    'ा':'a','ि':'i','ी':'ee','ु':'u','ू':'oo','े':'e','ै':'ai','ो':'o','ौ':'au','ं':'n','ः':'h','्':''
-}
 def to_hinglish(text):
-    out = []
-    for ch in text:
-        out.append(DEV_MAP.get(ch, ch))
-    return "".join(out)
+    raw = transliterate(text, sanscript.DEVANAGARI, sanscript.ITRANS)
+    clean = re.sub(r'[~^.]', '', raw)
+    return clean.replace("aa", "a").replace("ee", "i").replace("oo", "u")
 
-# Dedicated Hinglish (Romanized) Whisper Model - Zero Devnagri, Zero Freeze!
-model = WhisperModel("abhishekgautamm/whisper-base-hinglish", device="cpu", compute_type="int8")
-segments, _ = model.transcribe("voice.mp3", language="en", task="transcribe", word_timestamps=True)
+model = WhisperModel("base", device="cpu", compute_type="int8")
+segments, _ = model.transcribe("voice.mp3", language="hi", word_timestamps=True)
 
 all_words = []
 for seg in segments:
@@ -106,12 +98,12 @@ html_template = f"""<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@700;900&family=Noto+Sans:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@700;900&display=swap" rel="stylesheet">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
     width: 1080px; height: 1920px; background: #FAF8F5;
-    font-family: 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+    font-family: 'Noto Sans', sans-serif;
     overflow: hidden; position: relative; color: #0F172A;
   }}
   .iso-bg {{ position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 0; }}
