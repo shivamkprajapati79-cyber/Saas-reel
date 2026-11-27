@@ -2,24 +2,20 @@ import json, os, subprocess
 from playwright.sync_api import sync_playwright
 
 captions = [
-    {"start": 0.0, "end": 2.8, "words": ["Agar", "tumhein", "lagta", "hai"]},
-    {"start": 2.8, "end": 5.5, "words": ["internet", "pe", "sab", "dekh", "liya"]},
-    {"start": 5.5, "end": 8.0, "words": ["toh", "yeh", "do", "websites"]},
-    {"start": 8.0, "end": 10.5, "words": ["soch", "badal", "dengi!"]},
-    {"start": 10.5, "end": 13.0, "words": ["Pehli", "website:", "Pointer", "Pointer"]},
-    {"start": 13.0, "end": 16.0, "words": ["Cursor", "kahin", "bhi", "le", "jao"]},
-    {"start": 16.0, "end": 19.0, "words": ["wahi", "point", "karti", "ungli"]},
-    {"start": 19.0, "end": 21.8, "words": ["Android", "mein", "bhi", "chalegi!"]},
-    {"start": 21.8, "end": 24.5, "words": ["Pehle", "double", "tap", "like", "karo"]},
-    {"start": 24.5, "end": 27.5, "words": ["Dusri", "website:", "Zoomquilt"]},
-    {"start": 27.5, "end": 30.8, "words": ["Ek", "parallel", "duniya", "mein"]},
-    {"start": 30.8, "end": 34.0, "words": ["jahan", "koi", "aur", "nahi"]},
-    {"start": 34.0, "end": 37.5, "words": ["Dekhte", "thak", "jaoge", "par"]},
-    {"start": 37.5, "end": 40.5, "words": ["zoom", "khatam", "nahi", "hoga!"]},
-    {"start": 40.5, "end": 43.5, "words": ["Dono", "websites", "try", "karo"]},
-    {"start": 43.5, "end": 46.8, "words": ["Direct", "link", "inbox", "mein"]},
-    {"start": 46.8, "end": 50.2, "words": ["Follow", "karke", "comment", "karo"]},
-    {"start": 50.2, "end": 54.8, "words": ["Aur", "dost", "ko", "share", "karo!"]}
+    {"start": 0.0, "end": 3.0, "words": ["Google", "ki", "ek", "hidden", "setting", "se"]},
+    {"start": 3.0, "end": 6.2, "words": ["kisi", "ko", "bhi", "call", "karoge"]},
+    {"start": 6.2, "end": 9.5, "words": ["saamne", "wale", "ko", "aapki", "photo", "dikhegi!"]},
+    {"start": 9.5, "end": 13.0, "words": ["Chahe", "number", "save", "ho", "ya", "nahi"]},
+    {"start": 13.0, "end": 16.5, "words": ["Kaise", "karein?", "Pehle", "follow", "daba", "lo!"]},
+    {"start": 16.5, "end": 19.8, "words": ["Step", "1:", "Dial", "pad", "open", "karo"]},
+    {"start": 19.8, "end": 23.0, "words": ["Three", "dots", "se", "Settings", "mein", "jao"]},
+    {"start": 23.0, "end": 26.8, "words": ["Calling", "Card", "option", "par", "tap", "karo"]},
+    {"start": 26.8, "end": 30.5, "words": ["Create", "dabakar", "Gmail", "select", "karo"]},
+    {"start": 30.5, "end": 34.5, "words": ["Gallery", "se", "apni", "photo", "upload", "karo"]},
+    {"start": 34.5, "end": 38.5, "words": ["Ek", "hidden", "privacy", "setting", "bhi", "hai!"]},
+    {"start": 38.5, "end": 42.5, "words": ["Sirf", "Contacts", "ya", "Everyone", "chuno"]},
+    {"start": 42.5, "end": 46.5, "words": ["Ab", "call", "par", "aapki", "photo", "dikhegi!"]},
+    {"start": 46.5, "end": 52.0, "words": ["Try", "karne", "se", "pehle", "Follow", "daba", "dena!"]}
 ]
 
 dur_cmd = subprocess.check_output([
@@ -28,24 +24,20 @@ dur_cmd = subprocess.check_output([
 ])
 total_duration = float(dur_cmd.strip())
 
-if os.path.exists("scenes.json"):
-    with open("scenes.json", "r", encoding="utf-8") as f:
-        config = json.load(f)
-else:
-    config = {
-        "header_title": "2 MIND-BLOWING WEBSITES",
-        "scenes": [
-            {"start": 0.0, "end": 6.0, "type": "stat_card", "badge": "HIDDEN GEMS", "big_number": "02", "subtext": "Aisi Websites Jo Dimag Hila Dengi"},
-            {"start": 6.0, "end": 11.0, "type": "pointer_card", "url": "pointerpointer.com", "label": "Step 1: Website Open Karein"},
-            {"start": 11.0, "end": 16.5, "type": "terminal_card", "command": "track --cursor-position", "output": "Found Photo Pointing At Cursor!"},
-            {"start": 16.5, "end": 22.0, "type": "flow_card", "status": "MOBILE + PC", "from_label": "Screen Par Kahin Bhi Tap Karein", "to_label": "Har Baar Nayi Photo Milegi"},
-            {"start": 22.0, "end": 28.0, "type": "zoom_card", "url": "zoomquilt.org", "label": "Infinite Parallel World"},
-            {"start": 28.0, "end": 34.0, "type": "stat_card", "badge": "NEVER ENDING", "big_number": "INFINITE", "subtext": "Zoom Karte Raho, Kabhi Khatam Nahi Hoga"},
-            {"start": 34.0, "end": 39.5, "type": "flow_card", "status": "TRY IT NOW", "from_label": "Normal Websites", "to_label": "Endless Visual Loop"},
-            {"start": 39.5, "end": 46.5, "type": "cta_card", "handle": "@tribhuwanxx", "button_text": "Comment 'LINK' for Direct DM"},
-            {"start": 46.5, "end": 56.0, "type": "flow_card", "status": "FOLLOW & SHARE", "from_label": "Follow @tribhuwanxx", "to_label": "Apne Dost Ko Share Karein"}
-        ]
-    }
+config = {
+    "header_title": "GOOGLE HIDDEN CALLING CARD",
+    "scenes": [
+        {"start": 0.0, "end": 6.5, "type": "stat_card", "badge": "HIDDEN FEATURE", "big_number": "CALL ID", "subtext": "Call Par Saamne Wale Ko Aapki Photo Dikhegi"},
+        {"start": 6.5, "end": 13.0, "type": "flow_card", "status": "NO SAVE NEEDED", "from_label": "Number Save Ho Ya Na Ho", "to_label": "Har Call Par Photo Show Hogi"},
+        {"start": 13.0, "end": 18.0, "type": "cta_card", "handle": "STEP-BY-STEP GUIDE", "button_text": "Pehle Follow Button Daba Lo"},
+        {"start": 18.0, "end": 23.5, "type": "terminal_card", "command": "open DialPad -> 3 Dots -> Settings", "output": "Settings Menu Opened"},
+        {"start": 23.5, "end": 29.0, "type": "flow_card", "status": "STEP 2 & 3", "from_label": "Tap 'Calling Card' -> Create", "to_label": "Select Gmail & Continue"},
+        {"start": 29.0, "end": 35.0, "type": "browser_card", "url": "phone.google.com/calling-card", "label": "Gallery Se Apni Photo Upload Karein"},
+        {"start": 35.0, "end": 42.5, "type": "flow_card", "status": "PRIVACY CONTROL", "from_label": "Sirf Contacts Ko Dikhayein", "to_label": "Ya 'Everyone' Select Karein"},
+        {"start": 42.5, "end": 47.0, "type": "stat_card", "badge": "LIVE CALLING CARD", "big_number": "100%", "subtext": "Ab Har Call Par Photo Dikhai Degi"},
+        {"start": 47.0, "end": 55.0, "type": "cta_card", "handle": "TRY IT NOW!", "button_text": "Follow Button Daba Dena"}
+    ]
+}
 
 fps = 60
 total_frames = int(total_duration * fps)
@@ -94,11 +86,18 @@ html_template = f"""
     display: inline-block; background: #EFF6FF; color: #2563EB; font-weight: 800;
     font-size: 26px; padding: 12px 28px; border-radius: 999px; margin-bottom: 25px;
   }}
-  .big-num {{ font-size: 110px; font-weight: 900; color: #0F172A; margin: 15px 0; }}
+  .big-num {{ font-size: 105px; font-weight: 900; color: #0F172A; margin: 15px 0; }}
   .subtext {{ font-size: 36px; color: #475569; font-weight: 700; }}
   .canvas-box {{
-    width: 100%; height: 420px; background: #0F172A; border-radius: 28px;
-    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 420px; background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+    border-radius: 28px; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }}
+  .avatar-ring {{
+    width: 150px; height: 150px; border-radius: 50%; border: 6px solid #38BDF8;
+    background: #2563EB; color: #FFFFFF; font-size: 56px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 25px;
+    box-shadow: 0 0 35px rgba(56,189,248,0.5);
   }}
   .cta-btn {{
     display: inline-block; background: #2563EB; color: #FFFFFF; font-size: 38px;
@@ -134,30 +133,16 @@ html_template = f"""
           <div class="big-num">${{s.big_number}}</div>
           <div class="subtext">${{s.subtext}}</div>
         </div>`;
-      }} else if (s.type === 'pointer_card') {{
-        const cx = 400 + Math.sin(age * 2.2) * 220;
-        const cy = 200 + Math.cos(age * 1.8) * 110;
+      }} else if (s.type === 'browser_card') {{
+        const pulse = 1 + Math.sin(age * 4) * 0.06;
         stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
           <div class="browser-bar">
             <div class="dots"><div class="dot" style="background:#EF4444"></div><div class="dot" style="background:#F59E0B"></div><div class="dot" style="background:#10B981"></div></div>
-            <span>https://${{s.url}}</span>
+            <span>${{s.url}}</span>
           </div>
           <div class="canvas-box">
-            <div style="position:absolute;left:${{cx}}px;top:${{cy}}px;width:44px;height:44px;border:5px solid #38BDF8;border-radius:50%;box-shadow:0 0 25px #38BDF8;"></div>
-            <div style="position:absolute;left:${{cx+18}}px;top:${{cy+18}}px;width:0;height:0;border-left:28px solid #FFFFFF;border-top:14px solid transparent;border-bottom:14px solid transparent;transform:rotate(-35deg);"></div>
-            <div style="color:#E2E8F0;font-size:30px;font-weight:700;margin-top:280px;">${{s.label}}</div>
-          </div>
-        </div>`;
-      }} else if (s.type === 'zoom_card') {{
-        const z = 1 + ((age * 0.45) % 1.5);
-        stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
-          <div class="browser-bar">
-            <div class="dots"><div class="dot" style="background:#EF4444"></div><div class="dot" style="background:#F59E0B"></div><div class="dot" style="background:#10B981"></div></div>
-            <span>https://${{s.url}}</span>
-          </div>
-          <div class="canvas-box" style="background:radial-gradient(circle, #3B82F6 0%, #1E1B4B 60%, #090D16 100%);">
-            <div style="width:260px;height:260px;border:8px solid #38BDF8;border-radius:32px;transform:scale(${{z}});opacity:${{1.6-z*0.4}};"></div>
-            <div style="position:absolute;color:#FFFFFF;font-size:34px;font-weight:800;">${{s.label}}</div>
+            <div class="avatar-ring" style="transform:scale(${{pulse}})">PHOTO</div>
+            <div style="color:#E2E8F0;font-size:32px;font-weight:700;">${{s.label}}</div>
           </div>
         </div>`;
       }} else if (s.type === 'terminal_card') {{
@@ -165,7 +150,7 @@ html_template = f"""
         const typed = s.command.slice(0, chars);
         const showOut = chars >= s.command.length ? `<div style="font-size:32px;color:#4ADE80;margin-top:24px;">✓ ${{s.output}}</div>` : '';
         stageEl.innerHTML = `<div style="width:920px;background:#0F172A;color:#F8FAFC;border-radius:32px;padding:55px;text-align:left;font-family:monospace;box-shadow:0 30px 70px rgba(15,23,42,0.25);transform:scale(${{scale}})">
-          <div style="font-size:36px;color:#38BDF8;">$ ${{typed}}_</div>${{showOut}}
+          <div style="font-size:34px;color:#38BDF8;">$ ${{typed}}_</div>${{showOut}}
         </div>`;
       }} else if (s.type === 'flow_card') {{
         stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
@@ -176,8 +161,8 @@ html_template = f"""
         </div>`;
       }} else if (s.type === 'cta_card') {{
         stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
-          <div class="badge">FREE LINKS IN DM</div>
-          <div class="big-num" style="font-size:62px;">${{s.handle}}</div>
+          <div class="badge">GOOGLE CALLING CARD</div>
+          <div class="big-num" style="font-size:58px;">${{s.handle}}</div>
           <div class="cta-btn">${{s.button_text}}</div>
         </div>`;
       }}
