@@ -1,4 +1,5 @@
-import base64, glob, json, math, os, subprocess
+import base64, glob, json, math, os, re, subprocess
+from faster_whisper import WhisperModel
 from playwright.sync_api import sync_playwright
 
 def load_screenshot(base_name):
@@ -11,28 +12,32 @@ def load_screenshot(base_name):
     with open(path, "rb") as f:
         return f"data:{mime};base64," + base64.b64encode(f.read()).decode("utf-8")
 
-# Word-by-word popping captions with blue highlight keywords
-captions = [
-    {"start": 0.0, "end": 2.3, "words": ["Google", "ki", "ek", "hidden", "setting", "se"], "hi": [3, 4]},
-    {"start": 2.3, "end": 4.5, "words": ["kisi", "ko", "bhi", "call", "karoge"], "hi": [3]},
-    {"start": 4.5, "end": 6.9, "words": ["saamne", "wale", "ko", "aapki", "photo", "dikhegi!"], "hi": [4, 5]},
-    {"start": 6.9, "end": 9.3, "words": ["Chahe", "number", "save", "ho"], "hi": [1, 2]},
-    {"start": 9.3, "end": 11.9, "words": ["ya", "phir", "save", "na", "ho!"], "hi": [2, 3, 4]},
-    {"start": 11.9, "end": 14.3, "words": ["Kaise", "karein?", "Fatafat", "batata", "hoon"], "hi": [2]},
-    {"start": 14.3, "end": 16.6, "words": ["Usse", "pehle", "Follow", "daba", "lo!"], "hi": [2]},
-    {"start": 16.6, "end": 19.1, "words": ["Apne", "Dial", "Pad", "ko", "open", "karo"], "hi": [1, 2]},
-    {"start": 19.1, "end": 21.3, "words": ["Three", "dots", "par", "tap", "karke"], "hi": [0, 1]},
-    {"start": 21.3, "end": 23.3, "words": ["Settings", "mein", "jao"], "hi": [0]},
-    {"start": 23.3, "end": 26.3, "words": ["Calling", "Card", "option", "par", "tap", "karo"], "hi": [0, 1]},
-    {"start": 26.3, "end": 28.6, "words": ["Create", "option", "par", "tap", "karke"], "hi": [0]},
-    {"start": 28.6, "end": 31.3, "words": ["Apni", "Gmail", "select", "karo"], "hi": [1]},
-    {"start": 31.3, "end": 34.8, "words": ["Gallery", "se", "apni", "photo", "upload", "karo"], "hi": [0, 3]},
-    {"start": 34.8, "end": 37.5, "words": ["Yahan", "ek", "hidden", "setting", "bhi", "hai!"], "hi": [2, 3]},
-    {"start": 37.5, "end": 40.5, "words": ["Sirf", "Contacts", "ko", "dikhana", "hai"], "hi": [1]},
-    {"start": 40.5, "end": 43.5, "words": ["Ya", "Everyone", "select", "kar", "lena"], "hi": [1]},
-    {"start": 43.5, "end": 46.8, "words": ["Ab", "har", "call", "par", "photo", "dikhegi!"], "hi": [2, 4]},
-    {"start": 46.8, "end": 53.0, "words": ["Try", "karne", "se", "pehle", "Follow", "daba", "dena!"], "hi": [4]}
-]
+# Auto-sync word-by-word captions directly from voice.mp3
+model = WhisperModel("base", device="cpu", compute_type="int8")
+segments, _ = model.transcribe("voice.mp3", word_timestamps=True)
+
+all_words = []
+for seg in segments:
+    for w in (seg.words or []):
+        clean_w = w.word.strip()
+        if clean_w:
+            all_words.append({"w": clean_w, "s": max(0.0, w.start - 0.08), "e": w.end})
+
+captions = []
+chunk_size = 5
+hi_keywords = {"google", "hidden", "setting", "call", "photo", "save", "follow", "dial", "pad", "three", "dots", "settings", "calling", "card", "create", "gmail", "gallery", "upload", "contacts", "everyone"}
+
+for i in range(0, len(all_words), chunk_size):
+    chunk = all_words[i:i + chunk_size]
+    next_start = all_words[i + chunk_size]["s"] if (i + chunk_size) < len(all_words) else (chunk[-1]["e"] + 0.6)
+    captions.append({
+        "start": chunk[0]["s"],
+        "end": next_start,
+        "words": [x["w"] for x in chunk],
+        "word_starts": [x["s"] for x in chunk],
+        "hi": [idx for idx, x in enumerate(chunk) if re.sub(r'[^a-zA-Z0-9]', '', x["w"]).lower() in hi_keywords]
+    })
+
 
 dur_cmd = subprocess.check_output([
     "ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -373,9 +378,8 @@ html_template = f"""
       const capEl = document.getElementById('cap');
       const ac = captions.find(c => t >= c.start && t <= c.end);
       if (ac) {{
-        const dur = Math.max(0.1, ac.end - ac.start);
-        const prog = Math.min(1.0, Math.max(0, (t - ac.start) / (dur * 0.85)));
-        const visibleCount = Math.max(1, Math.ceil(prog * ac.words.length));
+                const visibleCount = ac.word_starts ? Math.max(1, ac.word_starts.filter(ws => t >= ws).length) : 1;
+
         const shown = ac.words.slice(0, visibleCount);
         capEl.innerHTML = shown.map((w, idx) => {{
           const isHi = (ac.hi || []).includes(idx);
