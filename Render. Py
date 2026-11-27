@@ -449,4 +449,9 @@ with sync_playwright() as p:
     for frame in range(total_frames):
         t = frame / fps
         page.evaluate(f"window.renderAt({t})")
-        img_bytes = page.screenshot(type="jpeg", 
+        img_bytes = page.screenshot(type="jpeg", quality=95)
+        ffmpeg_proc.stdin.write(img_bytes)
+    browser.close()
+
+ffmpeg_proc.stdin.close()
+ffmpeg_proc.wait()
