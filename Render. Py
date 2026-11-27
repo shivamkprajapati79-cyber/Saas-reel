@@ -12,18 +12,33 @@ def load_screenshot(base_name):
     with open(path, "rb") as f:
         return f"data:{mime};base64," + base64.b64encode(f.read()).decode("utf-8")
 
-model = WhisperModel("base", device="cpu", compute_type="int8")
-segments, _ = model.transcribe("voice.mp3", word_timestamps=True, language="hi")
+# Safety fallback: agar koi character Devnagri aa bhi jaye toh Hinglish Roman ban jaye
+DEV_MAP = {
+    'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ए':'e','ऐ':'ai','ओ':'o','औ':'au',
+    'क':'k','ख':'kh','ग':'g','घ':'gh','च':'ch','छ':'chh','ज':'j','झ':'jh','ट':'t','ठ':'th',
+    'ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph',
+    'ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h',
+    'ा':'a','ि':'i','ी':'ee','ु':'u','ू':'oo','े':'e','ै':'ai','ो':'o','ौ':'au','ं':'n','ः':'h','्':''
+}
+def to_hinglish(text):
+    out = []
+    for ch in text:
+        out.append(DEV_MAP.get(ch, ch))
+    return "".join(out)
+
+# Dedicated Hinglish (Romanized) Whisper Model - Zero Devnagri, Zero Freeze!
+model = WhisperModel("abhishekgautamm/whisper-base-hinglish", device="cpu", compute_type="int8")
+segments, _ = model.transcribe("voice.mp3", language="en", task="transcribe", word_timestamps=True)
 
 all_words = []
 for seg in segments:
     if seg.words:
         for w in seg.words:
-            clean_w = w.word.strip()
+            clean_w = to_hinglish(w.word.strip())
             if clean_w:
                 all_words.append({"w": clean_w, "s": max(0.0, w.start - 0.08), "e": w.end})
     else:
-        words = seg.text.strip().split()
+        words = to_hinglish(seg.text.strip()).split()
         if words:
             step = (seg.end - seg.start) / len(words)
             for idx, clean_w in enumerate(words):
@@ -31,7 +46,11 @@ for seg in segments:
 
 captions = []
 cur_chunk = []
-hi_keywords = {"google", "hidden", "setting", "call", "photo", "save", "follow", "dial", "pad", "three", "dots", "settings", "calling", "card", "create", "gmail", "gallery", "upload", "contacts", "everyone", "फोटो", "कॉल", "सेटिंग", "गूगल", "फॉलो", "सेव"}
+hi_keywords = {
+    "google", "hidden", "setting", "call", "photo", "save", "follow", "dial",
+    "pad", "three", "dots", "settings", "calling", "card", "create", "gmail",
+    "gallery", "upload", "contacts", "everyone", "full", "screen", "trick"
+}
 
 for w in all_words:
     if cur_chunk and (len(cur_chunk) >= 4 or (w["s"] - cur_chunk[0]["s"]) > 2.8):
@@ -40,7 +59,7 @@ for w in all_words:
             "end": w["s"],
             "words": [x["w"] for x in cur_chunk],
             "word_starts": [x["s"] for x in cur_chunk],
-            "hi": [idx for idx, x in enumerate(cur_chunk) if re.sub(r'[^\w]', '', x["w"]).lower() in hi_keywords]
+            "hi": [idx for idx, x in enumerate(cur_chunk) if re.sub(r'[^a-zA-Z0-9]', '', x["w"]).lower() in hi_keywords]
         })
         cur_chunk = []
     cur_chunk.append(w)
@@ -51,7 +70,7 @@ if cur_chunk:
         "end": cur_chunk[-1]["e"] + 0.6,
         "words": [x["w"] for x in cur_chunk],
         "word_starts": [x["s"] for x in cur_chunk],
-        "hi": [idx for idx, x in enumerate(cur_chunk) if re.sub(r'[^\w]', '', x["w"]).lower() in hi_keywords]
+        "hi": [idx for idx, x in enumerate(cur_chunk) if re.sub(r'[^a-zA-Z0-9]', '', x["w"]).lower() in hi_keywords]
     })
 
 shots = {f"s{i}": load_screenshot(f"s{i}") for i in range(1, 6)}
