@@ -37,10 +37,10 @@ else:
         "scenes": [
             {"start": 0.0, "end": 6.0, "type": "stat_card", "badge": "HIDDEN GEMS", "big_number": "02", "subtext": "Aisi Websites Jo Dimag Hila Dengi"},
             {"start": 6.0, "end": 11.0, "type": "pointer_card", "url": "pointerpointer.com", "label": "Step 1: Website Open Karein"},
-            {"start": 11.0, "end": 16.5, "type": "terminal_card", "command": "track --cursor-position", "output": "✓ Found Photo Pointing At Cursor!"},
+            {"start": 11.0, "end": 16.5, "type": "terminal_card", "command": "track --cursor-position", "output": "Found Photo Pointing At Cursor!"},
             {"start": 16.5, "end": 22.0, "type": "flow_card", "status": "MOBILE + PC", "from_label": "Screen Par Kahin Bhi Tap Karein", "to_label": "Har Baar Nayi Photo Milegi"},
             {"start": 22.0, "end": 28.0, "type": "zoom_card", "url": "zoomquilt.org", "label": "Infinite Parallel World"},
-            {"start": 28.0, "end": 34.0, "type": "stat_card", "badge": "NEVER ENDING", "big_number": "∞", "subtext": "Zoom Karte Raho, Kabhi Khatam Nahi Hoga"},
+            {"start": 28.0, "end": 34.0, "type": "stat_card", "badge": "NEVER ENDING", "big_number": "INFINITE", "subtext": "Zoom Karte Raho, Kabhi Khatam Nahi Hoga"},
             {"start": 34.0, "end": 39.5, "type": "flow_card", "status": "TRY IT NOW", "from_label": "Normal Websites", "to_label": "Endless Visual Loop"},
             {"start": 39.5, "end": 46.5, "type": "cta_card", "handle": "@tribhuwanxx", "button_text": "Comment 'LINK' for Direct DM"},
             {"start": 46.5, "end": 56.0, "type": "flow_card", "status": "FOLLOW & SHARE", "from_label": "Follow @tribhuwanxx", "to_label": "Apne Dost Ko Share Karein"}
@@ -56,7 +56,7 @@ html_template = f"""
 <head>
 <meta charset="utf-8">
 <style>
-  * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'DejaVu Sans', system-ui, sans-serif; }}
   body {{
     width: 1080px; height: 1920px; background: #FAF8F5; overflow: hidden;
     display: flex; flex-direction: column; align-items: center; padding: 90px 60px;
@@ -75,7 +75,7 @@ html_template = f"""
     text-align: center; box-shadow: 0 20px 50px rgba(15,23,42,0.08);
     border: 2px solid #F1F5F9; margin-bottom: 70px;
   }}
-  .caption-text {{ font-size: 56px; font-weight: 900; color: #0F172A; line-height: 1.3; }}
+  .caption-text {{ font-size: 52px; font-weight: 900; color: #0F172A; line-height: 1.3; }}
   .caption-text span.highlight {{ color: #2563EB; }}
   .stage {{ width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; }}
   .ui-card {{
@@ -94,14 +94,14 @@ html_template = f"""
     display: inline-block; background: #EFF6FF; color: #2563EB; font-weight: 800;
     font-size: 26px; padding: 12px 28px; border-radius: 999px; margin-bottom: 25px;
   }}
-  .big-num {{ font-size: 120px; font-weight: 900; color: #0F172A; margin: 15px 0; }}
-  .subtext {{ font-size: 38px; color: #475569; font-weight: 700; }}
+  .big-num {{ font-size: 110px; font-weight: 900; color: #0F172A; margin: 15px 0; }}
+  .subtext {{ font-size: 36px; color: #475569; font-weight: 700; }}
   .canvas-box {{
     width: 100%; height: 420px; background: #0F172A; border-radius: 28px;
     position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
   }}
   .cta-btn {{
-    display: inline-block; background: #2563EB; color: #FFFFFF; font-size: 40px;
+    display: inline-block; background: #2563EB; color: #FFFFFF; font-size: 38px;
     font-weight: 800; padding: 28px 60px; border-radius: 999px; margin-top: 35px;
     box-shadow: 0 15px 35px rgba(37,99,235,0.35);
   }}
@@ -140,12 +140,12 @@ html_template = f"""
         stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
           <div class="browser-bar">
             <div class="dots"><div class="dot" style="background:#EF4444"></div><div class="dot" style="background:#F59E0B"></div><div class="dot" style="background:#10B981"></div></div>
-            <span>🔒 https://${{s.url}}</span>
+            <span>https://${{s.url}}</span>
           </div>
           <div class="canvas-box">
-            <div style="position:absolute;left:${{cx}}px;top:${{cy}}px;font-size:64px;">👆</div>
-            <div style="position:absolute;left:${{cx+45}}px;top:${{cy+45}}px;font-size:44px;">🖱️</div>
-            <div style="color:#94A3B8;font-size:30px;font-weight:700;margin-top:280px;">${{s.label}}</div>
+            <div style="position:absolute;left:${{cx}}px;top:${{cy}}px;width:44px;height:44px;border:5px solid #38BDF8;border-radius:50%;box-shadow:0 0 25px #38BDF8;"></div>
+            <div style="position:absolute;left:${{cx+18}}px;top:${{cy+18}}px;width:0;height:0;border-left:28px solid #FFFFFF;border-top:14px solid transparent;border-bottom:14px solid transparent;transform:rotate(-35deg);"></div>
+            <div style="color:#E2E8F0;font-size:30px;font-weight:700;margin-top:280px;">${{s.label}}</div>
           </div>
         </div>`;
       }} else if (s.type === 'zoom_card') {{
@@ -153,19 +153,19 @@ html_template = f"""
         stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
           <div class="browser-bar">
             <div class="dots"><div class="dot" style="background:#EF4444"></div><div class="dot" style="background:#F59E0B"></div><div class="dot" style="background:#10B981"></div></div>
-            <span>🔒 https://${{s.url}}</span>
+            <span>https://${{s.url}}</span>
           </div>
           <div class="canvas-box" style="background:radial-gradient(circle, #3B82F6 0%, #1E1B4B 60%, #090D16 100%);">
             <div style="width:260px;height:260px;border:8px solid #38BDF8;border-radius:32px;transform:scale(${{z}});opacity:${{1.6-z*0.4}};"></div>
-            <div style="position:absolute;color:#FFFFFF;font-size:34px;font-weight:800;">∞ ${{s.label}}</div>
+            <div style="position:absolute;color:#FFFFFF;font-size:34px;font-weight:800;">${{s.label}}</div>
           </div>
         </div>`;
       }} else if (s.type === 'terminal_card') {{
         const chars = Math.min(s.command.length, Math.floor(age * 28));
         const typed = s.command.slice(0, chars);
-        const showOut = chars >= s.command.length ? `<div style="font-size:32px;color:#4ADE80;margin-top:20px;">${{s.output}}</div>` : '';
-        stageEl.innerHTML = `<div style="width:920px;background:#0F172A;color:#F8FAFC;border-radius:32px;padding:50px;text-align:left;font-family:monospace;transform:scale(${{scale}})">
-          <div style="font-size:36px;color:#38BDF8;">$ ${{typed}}▌</div>${{showOut}}
+        const showOut = chars >= s.command.length ? `<div style="font-size:32px;color:#4ADE80;margin-top:24px;">✓ ${{s.output}}</div>` : '';
+        stageEl.innerHTML = `<div style="width:920px;background:#0F172A;color:#F8FAFC;border-radius:32px;padding:55px;text-align:left;font-family:monospace;box-shadow:0 30px 70px rgba(15,23,42,0.25);transform:scale(${{scale}})">
+          <div style="font-size:36px;color:#38BDF8;">$ ${{typed}}_</div>${{showOut}}
         </div>`;
       }} else if (s.type === 'flow_card') {{
         stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
@@ -193,8 +193,8 @@ with open("template.html", "w", encoding="utf-8") as f:
 ffmpeg_proc = subprocess.Popen([
     "ffmpeg", "-y", "-f", "image2pipe", "-vcodec", "mjpeg",
     "-framerate", str(fps), "-i", "-", "-i", "voice.mp3",
-    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
-    "-c:a", "aac", "-shortest", "final_reel.mp4"
+    "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+    "-c:a", "aac", "-b:a", "192k", "-shortest", "final_reel.mp4"
 ], stdin=subprocess.PIPE)
 
 with sync_playwright() as p:
@@ -204,7 +204,7 @@ with sync_playwright() as p:
     for frame in range(total_frames):
         t = frame / fps
         page.evaluate(f"window.renderAt({t})")
-        img_bytes = page.screenshot(type="jpeg", quality=92)
+        img_bytes = page.screenshot(type="jpeg", quality=95)
         ffmpeg_proc.stdin.write(img_bytes)
     browser.close()
 
