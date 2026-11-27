@@ -2,6 +2,7 @@ import json, os, subprocess
 import whisper
 from playwright.sync_api import sync_playwright
 
+# 1. Whisper se voice.mp3 sun kar captions aur auto-cards banana
 model = whisper.load_model("base")
 result = model.transcribe("voice.mp3", word_timestamps=True)
 
@@ -17,17 +18,55 @@ for seg in result["segments"]:
                 "words": [w["word"].strip() for w in chunk]
             })
 
-with open("scenes.json", "r", encoding="utf-8") as f:
-    config = json.load(f)
-
 dur_cmd = subprocess.check_output([
     "ffprobe", "-v", "error", "-show_entries", "format=duration",
     "-of", "default=noprint_wrappers=1:nokey=1", "voice.mp3"
 ])
 total_duration = float(dur_cmd.strip())
+
+# Agar scenes.json nahi hai toh voice ke segments se auto UI cards banayein
+if os.path.exists("scenes.json"):
+    with open("scenes.json", "r", encoding="utf-8") as f:
+        config = json.load(f)
+else:
+    auto_scenes = []
+    segs = result["segments"]
+    card_types = ["stat_card", "flow_card", "terminal_card"]
+    for idx, seg in enumerate(segs):
+        t_start = seg["start"]
+        t_end = seg["end"]
+        txt = seg["text"].strip()
+        if idx == len(segs) - 1 and total_duration > 6:
+            auto_scenes.append({
+                "start": t_start, "end": total_duration + 0.5,
+                "type": "cta_card", "handle": "@tribhuwanxx", "button_text": "Follow for More"
+            })
+        else:
+            ctype = card_types[idx % len(card_types)]
+            if ctype == "stat_card":
+                auto_scenes.append({
+                    "start": t_start, "end": t_end, "type": "stat_card",
+                    "badge": f"POINT #{idx+1}", "big_number": f"0{idx+1}", "subtext": txt[:55]
+                })
+            elif ctype == "flow_card":
+                auto_scenes.append({
+                    "start": t_start, "end": t_end, "type": "flow_card",
+                    "status": "WORKFLOW", "from_label": "Old Method", "to_label": txt[:35]
+                })
+            else:
+                auto_scenes.append({
+                    "start": t_start, "end": t_end, "type": "terminal_card",
+                    "command": f"run --step {idx+1}", "output": f"✓ {txt[:42]}"
+                })
+    if not auto_scenes:
+        auto_scenes.append({
+            "start": 0.0, "end": total_duration + 0.5,
+            "type": "cta_card", "handle": "@tribhuwanxx", "button_text": "Follow for More"
+        })
+    config = {"header_title": "TECH UPDATE • REEL", "scenes": auto_scenes}
+
 fps = 30
 total_frames = int(total_duration * fps)
-
 os.makedirs("frames", exist_ok=True)
 
 html_template = f"""
@@ -69,7 +108,7 @@ html_template = f"""
     display: inline-block; background: #EFF6FF; color: #2563EB; font-weight: 800;
     font-size: 26px; padding: 12px 28px; border-radius: 999px; margin-bottom: 30px;
   }}
-  .big-num {{ font-size: 120px; font-weight: 900; color: #0F172A; margin: 20px 0; }}
+  .big-num {{ font-size: 110px; font-weight: 900; color: #0F172A; margin: 20px 0; }}
   .subtext {{ font-size: 38px; color: #475569; font-weight: 600; }}
   .terminal {{
     width: 920px; background: #0F172A; color: #F8FAFC; border-radius: 32px;
@@ -82,7 +121,7 @@ html_template = f"""
   .out {{ font-size: 30px; color: #4ADE80; }}
   .flow-box {{
     background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 24px;
-    padding: 32px; font-size: 40px; font-weight: 800; color: #0F172A; margin: 20px 0;
+    padding: 32px; font-size: 38px; font-weight: 800; color: #0F172A; margin: 20px 0;
   }}
   .arrow {{ font-size: 50px; color: #2563EB; font-weight: 900; }}
   .cta-btn {{
