@@ -11,21 +11,27 @@ def load_screenshot(base_name):
     with open(path, "rb") as f:
         return f"data:{mime};base64," + base64.b64encode(f.read()).decode("utf-8")
 
+# Fast-paced word-by-word captions (every ~1.8 - 2.5s)
 captions = [
-    {"start": 0.0, "end": 3.0, "words": ["Google", "ki", "ek", "hidden", "setting", "se"]},
-    {"start": 3.0, "end": 6.2, "words": ["kisi", "ko", "bhi", "call", "karoge"]},
-    {"start": 6.2, "end": 9.5, "words": ["saamne", "wale", "ko", "aapki", "photo", "dikhegi!"]},
-    {"start": 9.5, "end": 13.0, "words": ["Chahe", "number", "save", "ho", "ya", "nahi"]},
-    {"start": 13.0, "end": 16.5, "words": ["Kaise", "karein?", "Pehle", "follow", "daba", "lo!"]},
-    {"start": 16.5, "end": 19.8, "words": ["Step", "1:", "Dial", "pad", "open", "karo"]},
-    {"start": 19.8, "end": 23.0, "words": ["Three", "dots", "se", "Settings", "mein", "jao"]},
-    {"start": 23.0, "end": 26.8, "words": ["Calling", "Card", "option", "par", "tap", "karo"]},
-    {"start": 26.8, "end": 30.5, "words": ["Create", "dabakar", "Gmail", "select", "karo"]},
-    {"start": 30.5, "end": 34.5, "words": ["Gallery", "se", "apni", "photo", "upload", "karo"]},
-    {"start": 34.5, "end": 38.5, "words": ["Ek", "hidden", "privacy", "setting", "bhi", "hai!"]},
-    {"start": 38.5, "end": 42.5, "words": ["Sirf", "Contacts", "ya", "Everyone", "chuno"]},
-    {"start": 42.5, "end": 46.5, "words": ["Ab", "call", "par", "aapki", "photo", "dikhegi!"]},
-    {"start": 46.5, "end": 52.0, "words": ["Try", "karne", "se", "pehle", "Follow", "daba", "dena!"]}
+    {"start": 0.0, "end": 2.2, "words": ["Google", "ki", "ek", "hidden", "setting", "se"]},
+    {"start": 2.2, "end": 4.4, "words": ["kisi", "ko", "bhi", "call", "karoge"]},
+    {"start": 4.4, "end": 6.8, "words": ["saamne", "wale", "ko", "aapki", "photo", "dikhegi!"]},
+    {"start": 6.8, "end": 9.2, "words": ["Chahe", "number", "save", "ho"]},
+    {"start": 9.2, "end": 11.8, "words": ["ya", "phir", "save", "na", "ho!"]},
+    {"start": 11.8, "end": 14.2, "words": ["Kaise", "karein?", "Fatafat", "batata", "hoon"]},
+    {"start": 14.2, "end": 16.5, "words": ["Usse", "pehle", "Follow", "daba", "lo!"]},
+    {"start": 16.5, "end": 19.0, "words": ["Apne", "Dial", "Pad", "ko", "open", "karo"]},
+    {"start": 19.0, "end": 21.2, "words": ["Three", "dots", "par", "tap", "karke"]},
+    {"start": 21.2, "end": 23.2, "words": ["Settings", "mein", "jao"]},
+    {"start": 23.2, "end": 26.2, "words": ["Calling", "Card", "option", "par", "tap", "karo"]},
+    {"start": 26.2, "end": 28.5, "words": ["Create", "option", "par", "tap", "karke"]},
+    {"start": 28.5, "end": 31.2, "words": ["Apni", "Gmail", "select", "karo"]},
+    {"start": 31.2, "end": 34.8, "words": ["Gallery", "se", "apni", "photo", "upload", "karo"]},
+    {"start": 34.8, "end": 37.5, "words": ["Yahan", "ek", "hidden", "setting", "bhi", "hai!"]},
+    {"start": 37.5, "end": 40.5, "words": ["Sirf", "Contacts", "ko", "dikhana", "hai"]},
+    {"start": 40.5, "end": 43.5, "words": ["Ya", "Everyone", "select", "kar", "lena"]},
+    {"start": 43.5, "end": 46.8, "words": ["Ab", "har", "call", "par", "photo", "dikhegi!"]},
+    {"start": 46.8, "end": 53.0, "words": ["Try", "karne", "se", "pehle", "Follow", "daba", "dena!"]}
 ]
 
 dur_cmd = subprocess.check_output([
@@ -34,61 +40,41 @@ dur_cmd = subprocess.check_output([
 ])
 total_duration = float(dur_cmd.strip())
 
-scenes = [
-    {
-        "start": 0.0, "end": 6.5, "type": "hero_call_card",
-        "badge": "GOOGLE HIDDEN FEATURE", "title": "CALLING CARD",
-        "subtext": "Ab Har Call Par Saamne Wale Ko Aapki Photo Dikhegi"
-    },
-    {
-        "start": 6.5, "end": 13.0, "type": "bento_compare",
-        "badge": "NO CONTACT SAVE NEEDED",
-        "left_title": "Unsaved Number", "left_desc": "Pehle sirf number dikhta tha",
-        "right_title": "Live Photo ID", "right_desc": "Ab full-screen photo dikhegi"
-    },
-    {
-        "start": 13.0, "end": 17.5, "type": "cta_card",
-        "badge": "QUICK TUTORIAL", "handle": "STEP-BY-STEP GUIDE",
-        "button_text": "Pehle Follow Daba Lo!"
-    },
-    {
-        "start": 17.5, "end": 23.0, "type": "phone_screen",
-        "img": load_screenshot("s1"), "step": "STEP 01",
-        "label": "Dial Pad -> 3 Dots -> Settings",
-        "tap_x": 85, "tap_y": 12, "zoom_target_x": 75, "zoom_target_y": 15
-    },
-    {
-        "start": 23.0, "end": 27.5, "type": "phone_screen",
-        "img": load_screenshot("s2"), "step": "STEP 02",
-        "label": "Calling Card Par Tap Karein",
-        "tap_x": 50, "tap_y": 54, "zoom_target_x": 50, "zoom_target_y": 54
-    },
-    {
-        "start": 27.5, "end": 31.5, "type": "phone_screen",
-        "img": load_screenshot("s3"), "step": "STEP 03",
-        "label": "Create -> Gmail Select Karein",
-        "tap_x": 50, "tap_y": 65, "zoom_target_x": 50, "zoom_target_y": 65
-    },
-    {
-        "start": 31.5, "end": 36.0, "type": "phone_screen",
-        "img": load_screenshot("s4"), "step": "STEP 04",
-        "label": "Gallery Se Apni Photo Upload Karein",
-        "tap_x": 50, "tap_y": 48, "zoom_target_x": 50, "zoom_target_y": 48
-    },
-    {
-        "start": 36.0, "end": 43.5, "type": "phone_screen",
-        "img": load_screenshot("s5"), "step": "HIDDEN PRIVACY",
-        "label": "Sirf Contacts Ya Everyone Chuno",
-        "tap_x": 50, "tap_y": 58, "zoom_target_x": 50, "zoom_target_y": 58
-    },
-    {
-        "start": 43.5, "end": 55.0, "type": "cta_card",
-        "badge": "100% WORKING TRICK", "handle": "@tribhuwanxx",
-        "button_text": "Try Karne Se Pehle Follow Dabao!"
-    }
-]
+s1 = load_screenshot("s1")
+s2 = load_screenshot("s2")
+s3 = load_screenshot("s3")
+s4 = load_screenshot("s4")
+s5 = load_screenshot("s5")
+print("Loaded screenshots:", [bool(x) for x in [s1, s2, s3, s4, s5]])
 
-print("Loaded screenshots:", [bool(s["img"]) for s in scenes if s["type"] == "phone_screen"])
+# 20 Fast Micro-Scenes (Something happens every ~2 seconds!)
+scenes = [
+    {"start": 0.0, "end": 2.2, "type": "hook_badge", "tag": "GOOGLE SECRET TRICK", "big": "HIDDEN SETTING", "sub": "99% Log Nahi Jaante", "sfx": "pop"},
+    {"start": 2.2, "end": 4.4, "type": "incoming_call", "status": "DIALING...", "name": "Calling Rahul...", "sub": "Outoing Call Active", "sfx": "pop"},
+    {"start": 4.4, "end": 6.8, "type": "incoming_call", "status": "LIVE PHOTO ID", "name": "Aapki Photo Show!", "sub": "Saamne Wale Ki Screen Par", "sfx": "click"},
+    {"start": 6.8, "end": 9.2, "type": "split_pill", "left": "Saved Contact ✓", "right": "Photo Dikhegi", "active": "left", "sfx": "pop"},
+    {"start": 9.2, "end": 11.8, "type": "split_pill", "left": "Unsaved Number !", "right": "Phir Bhi Dikhegi!", "active": "right", "sfx": "click"},
+    {"start": 11.8, "end": 14.2, "type": "step_banner", "num": "30 SEC", "title": "Fatafat Setup Karein", "sub": "4 Simple Steps", "sfx": "pop"},
+    {"start": 14.2, "end": 16.5, "type": "cta_mini", "title": "Pehle Follow Daba Lo!", "btn": "+ Follow Now", "sfx": "click"},
+    # Step 1: Dial Pad -> 3 Dots -> Settings (Zoom moves with voice!)
+    {"start": 16.5, "end": 19.0, "type": "phone_action", "img": s1, "step": "STEP 1A", "label": "Dial Pad Open Karo", "tx": 50, "ty": 75, "zoom": 1.08, "tap": False, "sfx": "pop"},
+    {"start": 19.0, "end": 21.2, "type": "phone_action", "img": s1, "step": "STEP 1B", "label": "3 Dots Par Tap Karo", "tx": 88, "ty": 11, "zoom": 1.45, "tap": True, "sfx": "click"},
+    {"start": 21.2, "end": 23.2, "type": "phone_action", "img": s1, "step": "STEP 1C", "label": "Settings Par Tap Karo", "tx": 74, "ty": 23, "zoom": 1.50, "tap": True, "sfx": "click"},
+    # Step 2: Calling Card
+    {"start": 23.2, "end": 26.2, "type": "phone_action", "img": s2, "step": "STEP 2", "label": "Calling Card Par Tap Karo", "tx": 50, "ty": 54, "zoom": 1.42, "tap": True, "sfx": "click"},
+    # Step 3: Create -> Gmail
+    {"start": 26.2, "end": 28.5, "type": "phone_action", "img": s3, "step": "STEP 3A", "label": "Create Par Tap Karo", "tx": 50, "ty": 66, "zoom": 1.38, "tap": True, "sfx": "click"},
+    {"start": 28.5, "end": 31.2, "type": "phone_action", "img": s3, "step": "STEP 3B", "label": "Gmail Select & Continue", "tx": 50, "ty": 52, "zoom": 1.45, "tap": True, "sfx": "click"},
+    # Step 4: Gallery Photo Upload
+    {"start": 31.2, "end": 34.8, "type": "phone_action", "img": s4, "step": "STEP 4", "label": "Gallery Se Photo Upload Karo", "tx": 50, "ty": 48, "zoom": 1.35, "tap": True, "sfx": "click"},
+    # Step 5: Hidden Privacy Setting (Contacts vs Everyone)
+    {"start": 34.8, "end": 37.5, "type": "hook_badge", "tag": "BONUS SECRET", "big": "PRIVACY LOCK", "sub": "Kis-Kisko Photo Dikhani Hai?", "sfx": "pop"},
+    {"start": 37.5, "end": 40.5, "type": "phone_action", "img": s5, "step": "OPTION 1", "label": "Sirf Contacts Chuno", "tx": 45, "ty": 52, "zoom": 1.45, "tap": True, "sfx": "click"},
+    {"start": 40.5, "end": 43.5, "type": "phone_action", "img": s5, "step": "OPTION 2", "label": "Ya Everyone Select Karo", "tx": 45, "ty": 64, "zoom": 1.48, "tap": True, "sfx": "click"},
+    # Outro
+    {"start": 43.5, "end": 46.8, "type": "incoming_call", "status": "READY TO USE", "name": "Har Call Par Photo!", "sub": "100% Working Trick", "sfx": "pop"},
+    {"start": 46.8, "end": 55.0, "type": "cta_mini", "title": "Try Karne Se Pehle Follow Dabao!", "btn": "Follow @tribhuwanxx", "sfx": "click"}
+]
 
 fps = 60
 total_frames = int(total_duration * fps)
@@ -101,317 +87,213 @@ html_template = f"""
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'DejaVu Sans', system-ui, sans-serif; }}
   body {{
-    width: 1080px; height: 1920px; background: #070B14; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; padding: 62px 50px 44px;
-    position: relative;
+    width: 1080px; height: 1920px; background: #FAF8F5; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 62px 48px 42px;
+    background-image: radial-gradient(#E2DDD5 2.2px, transparent 2.2px);
+    background-size: 44px 44px;
   }}
-  /* Animated Ambient Aurora Orbs */
-  .orb {{
-    position: absolute; border-radius: 50%; filter: blur(110px); z-index: 0; opacity: 0.55;
+  .top-bar {{
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    background: #FFFFFF; border: 2px solid #E2E8F0; border-radius: 999px;
+    padding: 14px 34px; box-shadow: 0 10px 25px rgba(15,23,42,0.06);
+    margin-bottom: 24px;
   }}
-  .orb-1 {{ width: 650px; height: 650px; background: #1D4ED8; top: -120px; left: -120px; }}
-  .orb-2 {{ width: 600px; height: 600px; background: #0284C7; bottom: 80px; right: -140px; }}
-  .orb-3 {{ width: 480px; height: 480px; background: #4F46E5; top: 45%; left: 25%; opacity: 0.3; }}
+  .top-title {{ font-size: 24px; font-weight: 900; color: #0F172A; letter-spacing: 1.5px; }}
+  .live-badge {{
+    background: #EFF6FF; color: #2563EB; font-size: 22px; font-weight: 800;
+    padding: 6px 20px; border-radius: 999px;
+  }}
+  .caption-box {{
+    width: 100%; min-height: 195px; background: #FFFFFF; border-radius: 34px;
+    padding: 28px 32px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 18px 45px rgba(15,23,42,0.08); border: 2px solid #E2E8F0;
+    margin-bottom: 28px;
+  }}
+  .caption-words {{
+    font-size: 48px; font-weight: 900; display: flex; flex-wrap: wrap;
+    justify-content: center; gap: 10px 12px; line-height: 1.35;
+  }}
+  .w {{ padding: 4px 14px; border-radius: 16px; }}
+  .w.active {{
+    background: #2563EB; color: #FFFFFF;
+    box-shadow: 0 10px 24px rgba(37,99,235,0.38);
+    transform: scale(1.1) translateY(-2px);
+  }}
+  .w.past {{ color: #0F172A; }}
+  .w.next {{ color: #94A3B8; }}
 
-  /* Subtle Tech Grid Overlay */
-  .grid-overlay {{
-    position: absolute; inset: 0; z-index: 1;
-    background-image:
-      linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148,163,184,0.06) 1px, transparent 1px);
-    background-size: 54px 54px;
-  }}
-
-  .layer {{ position: relative; z-index: 10; width: 100%; display: flex; flex-direction: column; align-items: center; }}
-
-  /* Top Glass Pill + Live Audio Bars */
-  .header-pill {{
-    background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(20px);
-    border: 1.5px solid rgba(56, 189, 248, 0.35); border-radius: 999px;
-    padding: 15px 38px; font-size: 25px; font-weight: 800; color: #F8FAFC;
-    letter-spacing: 2px; box-shadow: 0 15px 35px rgba(0,0,0,0.45);
-    margin-bottom: 26px; display: flex; align-items: center; gap: 16px;
-  }}
-  .eq-bars {{ display: flex; align-items: flex-end; gap: 5px; height: 24px; }}
-  .eq-bar {{ width: 5px; background: #38BDF8; border-radius: 4px; }}
-
-  /* Glassmorphism Caption Box */
-  .caption-card {{
-    width: 100%; min-height: 215px;
-    background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(24px);
-    border-radius: 38px; padding: 32px 36px;
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    box-shadow: 0 28px 65px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12);
-    border: 1.5px solid rgba(255,255,255,0.12); margin-bottom: 32px;
-  }}
-  .caption-text {{
-    font-size: 48px; font-weight: 900; line-height: 1.48;
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px;
-  }}
-  .word {{ padding: 4px 14px; border-radius: 16px; }}
-  .word.active {{
-    background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%);
-    color: #FFFFFF;
-    box-shadow: 0 10px 28px rgba(56,189,248,0.45);
-    transform: scale(1.09) translateY(-2px);
-  }}
-  .word.spoken {{ color: #F8FAFC; }}
-  .word.upcoming {{ color: #64748B; }}
-
-  /* 3D Stage */
   .stage {{
     width: 100%; flex: 1; display: flex; align-items: center; justify-content: center;
-    perspective: 1600px;
+    perspective: 1400px;
   }}
+  .card {{
+    width: 940px; background: #FFFFFF; border-radius: 44px; padding: 56px 46px;
+    box-shadow: 0 30px 70px rgba(15,23,42,0.12); border: 2px solid #E2E8F0;
+    text-align: center;
+  }}
+  .pill-tag {{
+    display: inline-block; background: #EFF6FF; color: #2563EB; font-size: 25px;
+    font-weight: 900; padding: 12px 30px; border-radius: 999px; margin-bottom: 24px;
+    border: 1.5px solid #BFDBFE;
+  }}
+  .big-txt {{ font-size: 88px; font-weight: 900; color: #0F172A; margin: 10px 0 18px; }}
+  .sub-txt {{ font-size: 36px; font-weight: 700; color: #475569; }}
 
-  /* Pro Glass SaaS Card */
-  .ui-card {{
-    width: 940px;
-    background: linear-gradient(160deg, rgba(30,41,59,0.88) 0%, rgba(15,23,42,0.94) 100%);
-    border-radius: 46px; padding: 60px 50px;
-    box-shadow:
-      0 40px 90px rgba(0,0,0,0.65),
-      0 0 0 1.5px rgba(56,189,248,0.28),
-      inset 0 1px 0 rgba(255,255,255,0.15);
-    text-align: center; position: relative;
-  }}
-  .badge {{
-    display: inline-block; background: rgba(56,189,248,0.15); color: #38BDF8;
-    font-weight: 800; font-size: 25px; padding: 12px 30px; border-radius: 999px;
-    margin-bottom: 26px; border: 1.5px solid rgba(56,189,248,0.4);
-    letter-spacing: 1.5px;
-  }}
-  .big-title {{
-    font-size: 92px; font-weight: 900;
-    background: linear-gradient(135deg, #FFFFFF 0%, #38BDF8 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    margin: 12px 0 20px; letter-spacing: -1px;
-  }}
-  .subtext {{ font-size: 36px; color: #CBD5E1; font-weight: 700; line-height: 1.42; }}
-
-  /* Hero Incoming Call Mockup Card */
-  .caller-mockup {{
-    margin-top: 36px; background: rgba(7,11,20,0.85); border-radius: 34px;
-    padding: 34px; border: 1.5px solid rgba(255,255,255,0.1);
-    display: flex; flex-direction: column; align-items: center;
-  }}
-  .caller-avatar {{
-    width: 148px; height: 148px; border-radius: 50%;
-    background: linear-gradient(135deg, #38BDF8, #2563EB);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 54px; font-weight: 900; color: #FFFFFF;
-    box-shadow: 0 0 0 12px rgba(56,189,248,0.15), 0 0 40px rgba(56,189,248,0.5);
-    margin-bottom: 20px;
-  }}
-  .call-actions {{ display: flex; gap: 40px; margin-top: 26px; }}
-  .call-btn {{
-    width: 78px; height: 78px; border-radius: 50%; display: flex;
-    align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: #FFF;
-  }}
-
-  /* Bento Comparison Grid */
-  .bento-grid {{ display: flex; gap: 26px; margin-top: 20px; }}
-  .bento-box {{
-    flex: 1; border-radius: 32px; padding: 40px 28px; text-align: center;
-  }}
-  .bento-old {{
-    background: rgba(15,23,42,0.7); border: 1.5px solid rgba(148,163,184,0.2);
-  }}
-  .bento-new {{
-    background: linear-gradient(145deg, rgba(37,99,235,0.25), rgba(14,165,233,0.18));
-    border: 2px solid #38BDF8; box-shadow: 0 15px 40px rgba(56,189,248,0.2);
-  }}
-
-  /* Pro 3D Phone Frame with Smart Camera Zoom & Cursor */
-  .phone-frame {{
-    width: 550px; height: 1040px;
-    background: linear-gradient(145deg, #334155, #090D16);
-    border-radius: 60px; padding: 18px;
-    box-shadow:
-      0 50px 110px rgba(0,0,0,0.8),
-      0 0 0 2.5px rgba(56,189,248,0.45),
-      0 0 60px rgba(37,99,235,0.28);
-    display: flex; flex-direction: column; align-items: center; position: relative;
+  /* Phone Mockup with Dynamic Pan & Zoom */
+  .phone {{
+    width: 560px; height: 1060px; background: #0F172A; border-radius: 58px;
+    padding: 18px; box-shadow: 0 40px 90px rgba(15,23,42,0.28);
+    position: relative; display: flex; flex-direction: column; align-items: center;
   }}
   .notch {{
-    position: absolute; top: 30px; width: 136px; height: 30px; background: #05080F;
-    border-radius: 999px; z-index: 20; border: 1px solid rgba(255,255,255,0.08);
+    position: absolute; top: 30px; width: 130px; height: 28px; background: #0F172A;
+    border-radius: 999px; z-index: 20;
   }}
-  .phone-screen {{
-    width: 100%; height: 100%; border-radius: 44px; overflow: hidden;
-    background: #0B1120; position: relative;
+  .screen {{
+    width: 100%; height: 100%; border-radius: 42px; overflow: hidden;
+    background: #1E293B; position: relative;
   }}
-  .phone-screen img {{ width: 100%; height: 100%; object-fit: cover; }}
-  .tap-ring {{
-    position: absolute; border: 6px solid #38BDF8; border-radius: 50%;
-    background: rgba(56,189,248,0.25); box-shadow: 0 0 35px rgba(56,189,248,0.9);
-    transform: translate(-50%, -50%); z-index: 25;
+  .screen img {{ width: 100%; height: 100%; object-fit: cover; }}
+  .ripple {{
+    position: absolute; border: 7px solid #2563EB; border-radius: 50%;
+    background: rgba(37,99,235,0.25); transform: translate(-50%, -50%); z-index: 25;
   }}
-  .cursor-pointer {{
-    position: absolute; width: 34px; height: 34px;
-    background: #FFFFFF; border: 5px solid #2563EB; border-radius: 50%;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
-    transform: translate(-50%, -50%); z-index: 26;
+  .finger {{
+    position: absolute; width: 42px; height: 42px; background: #FFFFFF;
+    border: 6px solid #2563EB; border-radius: 50%;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4); transform: translate(-50%, -50%); z-index: 26;
   }}
-  .step-pill {{
-    position: absolute; bottom: -30px;
-    background: linear-gradient(135deg, #2563EB 0%, #0284C7 100%);
-    color: #FFFFFF; font-size: 27px; font-weight: 800; padding: 16px 40px;
-    border-radius: 999px; box-shadow: 0 18px 40px rgba(37,99,235,0.55);
-    white-space: nowrap; z-index: 30; border: 2.5px solid #BAE6FD;
+  .action-pill {{
+    position: absolute; bottom: -28px; background: #2563EB; color: #FFFFFF;
+    font-size: 28px; font-weight: 900; padding: 16px 40px; border-radius: 999px;
+    box-shadow: 0 15px 35px rgba(37,99,235,0.45); white-space: nowrap;
+    border: 3px solid #FFFFFF; z-index: 30;
   }}
-
   .cta-btn {{
-    display: inline-block;
-    background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%);
-    color: #FFFFFF; font-size: 38px; font-weight: 900; padding: 28px 66px;
-    border-radius: 999px; margin-top: 38px;
-    box-shadow: 0 20px 45px rgba(37,99,235,0.5);
-    border: 2px solid #BAE6FD;
+    display: inline-block; background: #2563EB; color: #FFFFFF; font-size: 40px;
+    font-weight: 900; padding: 28px 64px; border-radius: 999px; margin-top: 32px;
+    box-shadow: 0 18px 40px rgba(37,99,235,0.38);
   }}
-
-  /* Bottom Neon Progress Bar */
-  .progress-wrap {{
-    width: 100%; height: 10px; background: rgba(255,255,255,0.1); border-radius: 999px;
-    overflow: hidden; margin-top: 30px;
+  .prog-bg {{
+    width: 100%; height: 10px; background: #E2E8F0; border-radius: 999px;
+    overflow: hidden; margin-top: 28px;
   }}
-  .progress-bar {{
-    height: 100%; background: linear-gradient(90deg, #2563EB, #38BDF8, #818CF8);
-    border-radius: 999px; box-shadow: 0 0 16px #38BDF8;
-  }}
+  .prog-fill {{ height: 100%; background: #2563EB; border-radius: 999px; }}
 </style>
 </head>
 <body>
-  <div class="orb orb-1" id="orb1"></div>
-  <div class="orb orb-2" id="orb2"></div>
-  <div class="orb orb-3"></div>
-  <div class="grid-overlay"></div>
-
-  <div class="layer" style="height:100%;">
-    <div class="header-pill">
-      <div class="eq-bars" id="eq"></div>
-      <span>GOOGLE CALLING CARD</span>
-    </div>
-    <div class="caption-card"><div class="caption-text" id="cap"></div></div>
-    <div class="stage" id="stage"></div>
-    <div class="progress-wrap"><div class="progress-bar" id="pbar" style="width:0%"></div></div>
+  <div class="top-bar">
+    <span class="top-title">GOOGLE CALLING CARD</span>
+    <span class="live-badge" id="step-ind">01 / 19</span>
   </div>
+  <div class="caption-box"><div class="caption-words" id="cap"></div></div>
+  <div class="stage" id="stage"></div>
+  <div class="prog-bg"><div class="prog-fill" id="pbar" style="width:0%"></div></div>
 
   <script>
     const captions = {json.dumps(captions)};
     const scenes = {json.dumps(scenes)};
     const totalDur = {total_duration};
 
-    // Elastic Spring Physics
-    function springScale(age) {{
-      if (age >= 0.5) return 1.0;
-      const p = age / 0.5;
-      return 1 - Math.pow(2, -7.5 * p) * Math.cos(p * Math.PI * 2.4) * 0.25;
+    function popSpring(age) {{
+      if (age >= 0.35) return 1.0;
+      const p = age / 0.35;
+      return 1 - Math.pow(2, -8 * p) * Math.cos(p * Math.PI * 2.2) * 0.22;
     }}
 
     window.renderAt = function(t) {{
-      // Ambient background orb motion
-      document.getElementById('orb1').style.transform = `translate(${{Math.sin(t*0.7)*40}}px, ${{Math.cos(t*0.6)*35}}px)`;
-      document.getElementById('orb2').style.transform = `translate(${{Math.cos(t*0.65)*-45}}px, ${{Math.sin(t*0.75)*-35}}px)`;
-
-      // Live audio equalizer bars
-      const eqEl = document.getElementById('eq');
-      eqEl.innerHTML = [1, 2, 3, 4].map(i => {{
-        const h = 8 + Math.abs(Math.sin(t * 9 + i * 1.4)) * 16;
-        return `<div class="eq-bar" style="height:${{h}}px"></div>`;
-      }}).join('');
-
-      // Progress bar
       document.getElementById('pbar').style.width = Math.min(100, (t / totalDur) * 100) + '%';
 
-      // Word-by-word karaoke highlight pill
       const capEl = document.getElementById('cap');
-      const activeCap = captions.find(c => t >= c.start && t <= c.end);
-      if (activeCap) {{
-        const dur = activeCap.end - activeCap.start;
-        const progress = Math.min(0.999, Math.max(0, (t - activeCap.start) / dur));
-        const activeIdx = Math.floor(progress * activeCap.words.length);
-        capEl.innerHTML = activeCap.words.map((w, idx) => {{
-          let cls = 'word upcoming';
-          if (idx === activeIdx) cls = 'word active';
-          else if (idx < activeIdx) cls = 'word spoken';
+      const ac = captions.find(c => t >= c.start && t <= c.end);
+      if (ac) {{
+        const prog = Math.min(0.999, Math.max(0, (t - ac.start) / (ac.end - ac.start)));
+        const idx = Math.floor(prog * ac.words.length);
+        capEl.innerHTML = ac.words.map((w, i) => {{
+          const cls = i === idx ? 'w active' : (i < idx ? 'w past' : 'w next');
           return `<span class="${{cls}}">${{w}}</span>`;
         }}).join('');
       }} else {{
         capEl.innerHTML = '';
       }}
 
-      // Stage rendering with 3D tilt & spring physics
-      const stageEl = document.getElementById('stage');
-      const s = scenes.find(sc => t >= sc.start && t < sc.end) || scenes[scenes.length - 1];
+      const sIdx = scenes.findIndex(sc => t >= sc.start && t < sc.end);
+      const idxSafe = sIdx === -1 ? scenes.length - 1 : sIdx;
+      const s = scenes[idxSafe];
+      document.getElementById('step-ind').innerText = String(idxSafe + 1).padStart(2, '0') + ' / ' + scenes.length;
+
       const age = Math.max(0, t - s.start);
-      const scale = springScale(age);
-      const floatY = Math.sin(t * 2.5) * 11;
-      const tiltY = Math.sin(t * 1.7) * 4.2;
-      const tiltX = Math.cos(t * 1.3) * 2.0;
+      const dur = Math.max(0.1, s.end - s.start);
+      const norm = Math.min(1, age / dur);
+      const scale = popSpring(age);
+      const floatY = Math.sin(t * 3.5) * 8;
+      const tiltY = Math.sin(t * 2.2) * 3.0;
 
-      if (s.type === 'hero_call_card') {{
-        const ringPulse = 1 + Math.sin(t * 5) * 0.06;
-        stageEl.innerHTML = `<div class="ui-card" style="transform:translateY(${{floatY}}px) rotateX(${{tiltX}}deg) rotateY(${{tiltY}}deg) scale(${{scale}})">
-          <div class="badge">${{s.badge}}</div>
-          <div class="big-title">${{s.title}}</div>
-          <div class="subtext">${{s.subtext}}</div>
-          <div class="caller-mockup">
-            <div class="caller-avatar" style="transform:scale(${{ringPulse}})">ID</div>
-            <div style="color:#F8FAFC;font-size:34px;font-weight:800;">Incoming Call...</div>
-            <div style="color:#38BDF8;font-size:26px;font-weight:700;margin-top:6px;">Full-Screen Photo Active</div>
-            <div class="call-actions">
-              <div class="call-btn" style="background:#EF4444;">✕</div>
-              <div class="call-btn" style="background:#10B981;">✓</div>
-            </div>
-          </div>
-        </div>`;
-      }} else if (s.type === 'bento_compare') {{
-        stageEl.innerHTML = `<div class="ui-card" style="transform:translateY(${{floatY}}px) rotateY(${{tiltY}}deg) scale(${{scale}})">
-          <div class="badge">${{s.badge}}</div>
-          <div class="bento-grid">
-            <div class="bento-box bento-old">
-              <div style="font-size:52px;margin-bottom:16px;">✕</div>
-              <div style="font-size:34px;font-weight:900;color:#94A3B8;margin-bottom:14px;">${{s.left_title}}</div>
-              <div style="font-size:28px;color:#64748B;font-weight:700;">${{s.left_desc}}</div>
-            </div>
-            <div class="bento-box bento-new">
-              <div style="font-size:52px;margin-bottom:16px;color:#38BDF8;">✓</div>
-              <div style="font-size:34px;font-weight:900;color:#FFFFFF;margin-bottom:14px;">${{s.right_title}}</div>
-              <div style="font-size:28px;color:#BAE6FD;font-weight:700;">${{s.right_desc}}</div>
-            </div>
-          </div>
-        </div>`;
-      }} else if (s.type === 'phone_screen' && s.img) {{
-        // Smooth camera zoom toward tap target
-        const zoom = 1.0 + Math.min(0.14, age * 0.03);
-        const tx = s.tap_x || 50;
-        const ty = s.tap_y || 50;
-        const rippleCycle = (age * 1.5) % 1.0;
-        const ringSize = 28 + rippleCycle * 105;
-        const ringOpacity = Math.max(0, 1 - rippleCycle);
-        const cursorScale = 1.0 - Math.sin(rippleCycle * Math.PI) * 0.22;
+      const stageEl = document.getElementById('stage');
 
-        stageEl.innerHTML = `<div class="phone-frame" style="transform:translateY(${{floatY}}px) rotateX(${{tiltX}}deg) rotateY(${{tiltY}}deg) scale(${{scale}})">
+      if (s.type === 'phone_action' && s.img) {{
+        // Smooth zoom-in directly onto the target button as voice speaks!
+        const easeZoom = 1.0 + (s.zoom - 1.0) * Math.min(1, age / 0.65);
+        const cyc = (age * 1.8) % 1.0;
+        const rSize = 30 + cyc * 115;
+        const rOp = Math.max(0, 1 - cyc);
+        const fScale = s.tap ? (1.0 - Math.sin(cyc * Math.PI) * 0.28) : 1.0;
+
+        const tapHtml = s.tap ? `
+          <div class="ripple" style="left:${{s.tx}}%;top:${{s.ty}}%;width:${{rSize}}px;height:${{rSize}}px;opacity:${{rOp}}"></div>
+          <div class="finger" style="left:${{s.tx}}%;top:${{s.ty}}%;transform:translate(-50%,-50%) scale(${{fScale}})"></div>
+        ` : '';
+
+        stageEl.innerHTML = `<div class="phone" style="transform:translateY(${{floatY}}px) rotateY(${{tiltY}}deg) scale(${{scale}})">
           <div class="notch"></div>
-          <div class="phone-screen">
-            <img src="${{s.img}}" style="transform-origin:${{tx}}% ${{ty}}%;transform:scale(${{zoom}})">
-            <div class="tap-ring" style="left:${{tx}}%;top:${{ty}}%;width:${{ringSize}}px;height:${{ringSize}}px;opacity:${{ringOpacity}}"></div>
-            <div class="cursor-pointer" style="left:${{tx}}%;top:${{ty}}%;transform:translate(-50%,-50%) scale(${{cursorScale}})"></div>
+          <div class="screen">
+            <img src="${{s.img}}" style="transform-origin:${{s.tx}}% ${{s.ty}}%;transform:scale(${{easeZoom}})">
+            ${{tapHtml}}
           </div>
-          <div class="step-pill">${{s.step}}: ${{s.label}}</div>
+          <div class="action-pill">${{s.step}}: ${{s.label}}</div>
         </div>`;
-      }} else if (s.type === 'phone_screen') {{
-        stageEl.innerHTML = `<div class="ui-card" style="transform:translateY(${{floatY}}px) scale(${{scale}})">
-          <div class="badge">${{s.step}}</div>
-          <div class="big-title" style="font-size:58px;">${{s.label}}</div>
+      }} else if (s.type === 'phone_action') {{
+        stageEl.innerHTML = `<div class="card" style="transform:translateY(${{floatY}}px) scale(${{scale}})">
+          <div class="pill-tag">${{s.step}}</div>
+          <div class="big-txt" style="font-size:60px;">${{s.label}}</div>
         </div>`;
-      }} else if (s.type === 'cta_card') {{
-        const btnPulse = 1 + Math.sin(t * 6.5) * 0.045;
-        stageEl.innerHTML = `<div class="ui-card" style="transform:translateY(${{floatY}}px) rotateY(${{tiltY}}deg) scale(${{scale}})">
-          <div class="badge">${{s.badge}}</div>
-          <div class="big-title" style="font-size:66px;">${{s.handle}}</div>
-          <div class="cta-btn" style="transform:scale(${{btnPulse}})">${{s.button_text}}</div>
+      }} else if (s.type === 'hook_badge') {{
+        stageEl.innerHTML = `<div class="card" style="transform:translateY(${{floatY}}px) rotateY(${{tiltY}}deg) scale(${{scale}})">
+          <div class="pill-tag">${{s.tag}}</div>
+          <div class="big-txt">${{s.big}}</div>
+          <div class="sub-txt">${{s.sub}}</div>
+        </div>`;
+      }} else if (s.type === 'incoming_call') {{
+        const ring = 1 + Math.sin(t * 7) * 0.08;
+        stageEl.innerHTML = `<div class="card" style="transform:translateY(${{floatY}}px) scale(${{scale}})">
+          <div class="pill-tag">${{s.status}}</div>
+          <div style="width:150px;height:150px;border-radius:50%;background:#2563EB;color:#FFF;font-size:52px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:15px auto 25px;box-shadow:0 0 0 16px rgba(37,99,235,0.16);transform:scale(${{ring}})">PHOTO</div>
+          <div class="big-txt" style="font-size:62px;">${{s.name}}</div>
+          <div class="sub-txt">${{s.sub}}</div>
+        </div>`;
+      }} else if (s.type === 'split_pill') {{
+        const lBg = s.active === 'left' ? '#EFF6FF' : '#F8FAFC';
+        const lBd = s.active === 'left' ? '#2563EB' : '#CBD5E1';
+        const rBg = s.active === 'right' ? '#EFF6FF' : '#F8FAFC';
+        const rBd = s.active === 'right' ? '#2563EB' : '#CBD5E1';
+        stageEl.innerHTML = `<div class="card" style="transform:translateY(${{floatY}}px) scale(${{scale}})">
+          <div class="pill-tag">CALLER ID CHECK</div>
+          <div style="background:${{lBg}};border:3px solid ${{lBd}};border-radius:28px;padding:34px;font-size:40px;font-weight:900;color:#0F172A;margin:16px 0;">${{s.left}}</div>
+          <div style="font-size:48px;color:#2563EB;font-weight:900;">↓</div>
+          <div style="background:${{rBg}};border:3px solid ${{rBd}};border-radius:28px;padding:34px;font-size:40px;font-weight:900;color:#2563EB;margin:16px 0;">${{s.right}}</div>
+        </div>`;
+      }} else if (s.type === 'step_banner') {{
+        stageEl.innerHTML = `<div class="card" style="transform:translateY(${{floatY}}px) scale(${{scale}})">
+          <div class="pill-tag">${{s.num}}</div>
+          <div class="big-txt" style="font-size:68px;">${{s.title}}</div>
+          <div class="sub-txt">${{s.sub}}</div>
+        </div>`;
+      }} else if (s.type === 'cta_mini') {{
+        const pulse = 1 + Math.sin(t * 8) * 0.05;
+        stageEl.innerHTML = `<div class="card" style="transform:translateY(${{floatY}}px) scale(${{scale}})">
+          <div class="pill-tag">DON'T MISS OUT</div>
+          <div class="big-txt" style="font-size:60px;">${{s.title}}</div>
+          <div class="cta-btn" style="transform:scale(${{pulse}})">${{s.btn}}</div>
         </div>`;
       }}
     }};
@@ -423,19 +305,43 @@ html_template = f"""
 with open("template.html", "w", encoding="utf-8") as f:
     f.write(html_template)
 
+# Generate synthetic Pop/Click SFX track synchronized to every scene transition!
+sfx_inputs = []
+sfx_filters = []
+for idx, sc in enumerate(scenes):
+    delay_ms = int(sc["start"] * 1000)
+    if sc.get("sfx") == "click":
+        # Crisp high-tech UI tap click
+        src = f"aevalsrc='0.35*sin(2*PI*1400*t)*exp(-45*t)':d=0.09"
+    else:
+        # Soft UI pop/whoosh
+        src = f"aevalsrc='0.28*sin(2*PI*(520+900*t)*t)*exp(-22*t)':d=0.14"
+    sfx_inputs.extend(["-f", "lavfi", "-i", src])
+    in_idx = idx + (3 if os.path.exists("bgm.mp3") else 2)
+    sfx_filters.append(f"[{in_idx}:a]adelay={delay_ms}|{delay_ms}[s{idx}]")
+
+sfx_mix_labels = "".join(f"[s{i}]" for i in range(len(scenes)))
+sfx_chain = ";".join(sfx_filters) + f";{sfx_mix_labels}amix=inputs={len(scenes)}:normalize=0[sfx_all]"
+
 if os.path.exists("bgm.mp3"):
+    filter_complex = f"[1:a]volume=1.0[v];[2:a]volume=0.10[b];{sfx_chain};[v][b][sfx_all]amix=inputs=3:duration=first:normalize=0[aout]"
     ffmpeg_cmd = [
         "ffmpeg", "-y", "-f", "image2pipe", "-vcodec", "mjpeg",
         "-framerate", str(fps), "-i", "-", "-i", "voice.mp3", "-stream_loop", "-1", "-i", "bgm.mp3",
-        "-filter_complex", "[1:a]volume=1.0[v];[2:a]volume=0.10[b];[v][b]amix=inputs=2:duration=first[aout]",
+        *sfx_inputs,
+        "-filter_complex", filter_complex,
         "-map", "0:v", "-map", "[aout]",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-shortest", "final_reel.mp4"
     ]
 else:
+    filter_complex = f"[1:a]volume=1.0[v];{sfx_chain};[v][sfx_all]amix=inputs=2:duration=first:normalize=0[aout]"
     ffmpeg_cmd = [
         "ffmpeg", "-y", "-f", "image2pipe", "-vcodec", "mjpeg",
         "-framerate", str(fps), "-i", "-", "-i", "voice.mp3",
+        *sfx_inputs,
+        "-filter_complex", filter_complex,
+        "-map", "0:v", "-map", "[aout]",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-shortest", "final_reel.mp4"
     ]
