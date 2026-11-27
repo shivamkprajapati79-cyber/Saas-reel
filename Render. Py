@@ -12,39 +12,46 @@ def load_screenshot(base_name):
     with open(path, "rb") as f:
         return f"data:{mime};base64," + base64.b64encode(f.read()).decode("utf-8")
 
-# Auto-sync word-by-word captions in clean Hinglish from voice.mp3
 model = WhisperModel("base", device="cpu", compute_type="int8")
-segments, _ = model.transcribe(
-    "voice.mp3",
-    word_timestamps=True,
-    language="en",
-    initial_prompt="Hinglish tech video script: Aapke phone mein Google ki ek hidden setting hai jisse call karte waqt aapki full screen photo dikhegi."
-)
+segments, _ = model.transcribe("voice.mp3", word_timestamps=True, language="hi")
 
 all_words = []
 for seg in segments:
-    for w in (seg.words or []):
-        clean_w = w.word.strip()
-        if clean_w:
-            all_words.append({"w": clean_w, "s": max(0.0, w.start - 0.08), "e": w.end})
+    if seg.words:
+        for w in seg.words:
+            clean_w = w.word.strip()
+            if clean_w:
+                all_words.append({"w": clean_w, "s": max(0.0, w.start - 0.08), "e": w.end})
+    else:
+        words = seg.text.strip().split()
+        if words:
+            step = (seg.end - seg.start) / len(words)
+            for idx, clean_w in enumerate(words):
+                all_words.append({"w": clean_w, "s": max(0.0, seg.start + idx * step - 0.08), "e": seg.start + (idx + 1) * step})
 
 captions = []
-chunk_size = 5
-hi_keywords = {
-    "google", "hidden", "setting", "call", "photo", "save", "follow", "dial",
-    "pad", "three", "dots", "settings", "calling", "card", "create", "gmail",
-    "gallery", "upload", "contacts", "everyone", "full", "screen", "trick"
-}
+cur_chunk = []
+hi_keywords = {"google", "hidden", "setting", "call", "photo", "save", "follow", "dial", "pad", "three", "dots", "settings", "calling", "card", "create", "gmail", "gallery", "upload", "contacts", "everyone", "फोटो", "कॉल", "सेटिंग", "गूगल", "फॉलो", "सेव"}
 
-for i in range(0, len(all_words), chunk_size):
-    chunk = all_words[i:i + chunk_size]
-    next_start = all_words[i + chunk_size]["s"] if (i + chunk_size) < len(all_words) else (chunk[-1]["e"] + 0.6)
+for w in all_words:
+    if cur_chunk and (len(cur_chunk) >= 4 or (w["s"] - cur_chunk[0]["s"]) > 2.8):
+        captions.append({
+            "start": cur_chunk[0]["s"],
+            "end": w["s"],
+            "words": [x["w"] for x in cur_chunk],
+            "word_starts": [x["s"] for x in cur_chunk],
+            "hi": [idx for idx, x in enumerate(cur_chunk) if re.sub(r'[^\w]', '', x["w"]).lower() in hi_keywords]
+        })
+        cur_chunk = []
+    cur_chunk.append(w)
+
+if cur_chunk:
     captions.append({
-        "start": chunk[0]["s"],
-        "end": next_start,
-        "words": [x["w"] for x in chunk],
-        "word_starts": [x["s"] for x in chunk],
-        "hi": [idx for idx, x in enumerate(chunk) if re.sub(r'[^a-zA-Z0-9]', '', x["w"]).lower() in hi_keywords]
+        "start": cur_chunk[0]["s"],
+        "end": cur_chunk[-1]["e"] + 0.6,
+        "words": [x["w"] for x in cur_chunk],
+        "word_starts": [x["s"] for x in cur_chunk],
+        "hi": [idx for idx, x in enumerate(cur_chunk) if re.sub(r'[^\w]', '', x["w"]).lower() in hi_keywords]
     })
 
 shots = {f"s{i}": load_screenshot(f"s{i}") for i in range(1, 6)}
@@ -60,16 +67,16 @@ scenes = [
     {"start": 0.0, "end": 3.2, "type": "browser_card", "pill": "⚡ HIDDEN GOOGLE FEATURE", "domain": "phone.google.com", "line1": "Show your full-screen", "hi": "photo on every call", "line2": "automatically", "sub_pills": ["100% Free", "Inbuilt Feature"], "sfx": "pop"},
     {"start": 3.2, "end": 6.5, "type": "feature_card", "badge": "Works Everywhere", "sub": "No need to save contact number", "pills": ["● SAVED CONTACTS", "UNSAVED NUMBERS"], "footer": "✓ NO EXTRA APP", "sfx": "pop"},
     {"start": 6.5, "end": 10.2, "type": "flow_card", "title": "How Calling Card Works", "n1_t": "Caller Phone", "n1_s": "Google Dialer", "mid": "Auto Syncs HD Photo", "n2_t": "Receiver Screen", "n2_s": "Full-Screen Display", "sfx": "pop"},
-    {"start": 10.2, "end": 13.8, "type": "screenshot", "img": "s1", "badge": "★ STEP 01 • OPEN DIAL PAD", "label": "Phone App Mein Dial Pad Kholen", "tx": 82, "ty": 88, "zoom": 1.48, "click": True, "sfx": "click"},
-    {"start": 13.8, "end": 17.4, "type": "screenshot", "img": "s1", "badge": "★ STEP 01B • TOP MENU", "label": "Upar 3 Dots Par Tap Karein", "tx": 90, "ty": 14, "zoom": 1.55, "click": True, "sfx": "click"},
-    {"start": 17.4, "end": 21.0, "type": "screenshot", "img": "s2", "badge": "★ STEP 02 • SETTINGS", "label": "Menu Se Settings Par Tap Karein", "tx": 72, "ty": 25, "zoom": 1.50, "click": True, "sfx": "click"},
-    {"start": 21.0, "end": 24.6, "type": "screenshot", "img": "s3", "badge": "★ STEP 03 • CALLING CARD", "label": "Calling Card Option Chunein", "tx": 45, "ty": 38, "zoom": 1.48, "click": True, "sfx": "click"},
-    {"start": 24.6, "end": 28.2, "type": "screenshot", "img": "s3", "badge": "★ STEP 03B • CREATE CARD", "label": "Create Calling Card Par Tap Karein", "tx": 48, "ty": 52, "zoom": 1.52, "click": True, "sfx": "click"},
+    {"start": 10.2, "end": 13.8, "type": "screenshot", "img": "s1", "badge": "★ STEP 01 • OPEN DIAL PAD", "label": "Phone App Mein Dial Pad Kholen", "tx": 82, "ty": 88, "zoom": 1.12, "click": True, "sfx": "click"},
+    {"start": 13.8, "end": 17.4, "type": "screenshot", "img": "s1", "badge": "★ STEP 01B • TOP MENU", "label": "Upar 3 Dots Par Tap Karein", "tx": 90, "ty": 14, "zoom": 1.14, "click": True, "sfx": "click"},
+    {"start": 17.4, "end": 21.0, "type": "screenshot", "img": "s2", "badge": "★ STEP 02 • SETTINGS", "label": "Menu Se Settings Par Tap Karein", "tx": 72, "ty": 25, "zoom": 1.12, "click": True, "sfx": "click"},
+    {"start": 21.0, "end": 24.6, "type": "screenshot", "img": "s3", "badge": "★ STEP 03 • CALLING CARD", "label": "Calling Card Option Chunein", "tx": 45, "ty": 38, "zoom": 1.12, "click": True, "sfx": "click"},
+    {"start": 24.6, "end": 28.2, "type": "screenshot", "img": "s3", "badge": "★ STEP 03B • CREATE CARD", "label": "Create Calling Card Par Tap Karein", "tx": 48, "ty": 52, "zoom": 1.14, "click": True, "sfx": "click"},
     {"start": 28.2, "end": 31.6, "type": "gmail_card", "badge": "GMAIL ACCOUNT SYNC", "title": "Select Your Gmail ID", "desc": "Choose the Google account linked to your SIM number for instant sync", "tag": "🔒 Verified Google Sync", "sfx": "pop"},
-    {"start": 31.6, "end": 35.0, "type": "screenshot", "img": "s4", "badge": "★ STEP 04 • PHOTO UPLOADED", "label": "Gallery Se Photo Lagakar Save Karein", "tx": 50, "ty": 45, "zoom": 1.38, "click": False, "sfx": "pop"},
+    {"start": 31.6, "end": 35.0, "type": "screenshot", "img": "s4", "badge": "★ STEP 04 • PHOTO UPLOADED", "label": "Gallery Se Photo Lagakar Save Karein", "tx": 50, "ty": 45, "zoom": 1.08, "click": False, "sfx": "pop"},
     {"start": 35.0, "end": 38.2, "type": "keep_in_mind", "title": "Hidden Privacy Control", "item1_t": "Full Control", "item1_d": "Decide who sees your calling card", "item2_t": "2 Smart Modes", "item2_d": "Only Contacts OR Everyone", "sfx": "pop"},
-    {"start": 38.2, "end": 41.4, "type": "screenshot", "img": "s5", "badge": "★ PRIVACY OPTION 1", "label": "Sirf Saved Contacts Ko Dikhayein", "tx": 45, "ty": 52, "zoom": 1.50, "click": True, "sfx": "click"},
-    {"start": 41.4, "end": 44.6, "type": "screenshot", "img": "s5", "badge": "★ PRIVACY OPTION 2", "label": "Ya Everyone Par Set Karein", "tx": 45, "ty": 64, "zoom": 1.52, "click": True, "sfx": "click"},
+    {"start": 38.2, "end": 41.4, "type": "screenshot", "img": "s5", "badge": "★ PRIVACY OPTION 1", "label": "Sirf Saved Contacts Ko Dikhayein", "tx": 45, "ty": 52, "zoom": 1.12, "click": True, "sfx": "click"},
+    {"start": 41.4, "end": 44.6, "type": "screenshot", "img": "s5", "badge": "★ PRIVACY OPTION 2", "label": "Ya Everyone Par Set Karein", "tx": 45, "ty": 64, "zoom": 1.12, "click": True, "sfx": "click"},
     {"start": 44.6, "end": 47.8, "type": "browser_card", "pill": "✓ SETUP COMPLETE", "domain": "callingcard.google", "line1": "Your photo now shows", "hi": "live on every call", "line2": "automatically", "sub_pills": ["Contacts", "Everyone", "HD Photo"], "sfx": "pop"},
     {"start": 47.8, "end": total_duration, "type": "follow_cta", "handle": "@tribhuwanxx", "sub": "Try Karne Se Pehle Follow Zaroor Karein!", "btn": "Following ✓", "sfx": "click"}
 ]
@@ -80,22 +87,23 @@ html_template = f"""<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@700;900&family=Noto+Sans:wght@700;900&display=swap" rel="stylesheet">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
     width: 1080px; height: 1920px; background: #FAF8F5;
-    font-family: 'Noto Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
     overflow: hidden; position: relative; color: #0F172A;
   }}
   .iso-bg {{ position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 0; }}
   .main-wrap {{
     position: relative; z-index: 2; width: 100%; height: 100%;
-    display: flex; flex-direction: column; align-items: center; padding: 135px 60px 140px;
+    display: flex; flex-direction: column; align-items: center; padding: 115px 50px 120px;
   }}
   .brand-pill {{
     display: inline-flex; align-items: center; gap: 12px;
     background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 999px;
-    padding: 10px 26px; box-shadow: 0 8px 24px rgba(15,23,42,0.06); margin-bottom: 24px;
+    padding: 10px 26px; box-shadow: 0 8px 24px rgba(15,23,42,0.06); margin-bottom: 20px;
   }}
   .brand-avatar {{
     width: 34px; height: 34px; border-radius: 50%; background: #2563EB;
@@ -103,18 +111,16 @@ html_template = f"""<!DOCTYPE html>
   }}
   .brand-text {{ font-size: 20px; font-weight: 800; letter-spacing: 0.6px; color: #1E293B; }}
 
-  /* Word-by-Word Popping Caption Card */
   .caption-card {{
-    width: 940px; min-height: 155px; background: #FFFFFF;
-    border-radius: 30px; border: 1.5px solid #E2E8F0;
+    width: 960px; min-height: 145px; background: #FFFFFF;
+    border-radius: 28px; border: 1.5px solid #E2E8F0;
     box-shadow: 0 22px 50px rgba(15,23,42,0.08);
-    padding: 28px 38px; display: flex; align-items: center; justify-content: center;
-    text-align: center; margin-bottom: 44px;
+    padding: 24px 34px; display: flex; align-items: center; justify-content: center;
+    text-align: center; margin-bottom: 32px;
   }}
-  #cap {{ font-size: 46px; font-weight: 900; line-height: 1.25; color: #0F172A; }}
+  #cap {{ font-size: 44px; font-weight: 900; line-height: 1.3; color: #0F172A; }}
   #cap .hi {{ color: #2563EB; }}
 
-  /* Dynamic Stage */
   #stage {{
     flex: 1; width: 100%; display: flex; flex-direction: column;
     align-items: center; justify-content: center;
@@ -122,12 +128,11 @@ html_template = f"""<!DOCTYPE html>
   .top-pill {{
     background: #2563EB; color: #FFFFFF; font-size: 22px; font-weight: 800;
     padding: 12px 30px; border-radius: 999px; letter-spacing: 1px;
-    box-shadow: 0 12px 28px rgba(37,99,235,0.32); margin-bottom: 24px;
+    box-shadow: 0 12px 28px rgba(37,99,235,0.32); margin-bottom: 20px;
   }}
   .top-pill.green {{ background: #16A34A; box-shadow: 0 12px 28px rgba(22,163,74,0.3); }}
   .top-pill.yellow {{ background: #F59E0B; color: #0F172A; box-shadow: 0 12px 28px rgba(245,158,11,0.3); }}
 
-  /* SaaS Card */
   .saas-card {{
     width: 900px; background: #FFFFFF; border-radius: 36px;
     box-shadow: 0 30px 70px rgba(15,23,42,0.09);
@@ -154,7 +159,6 @@ html_template = f"""<!DOCTYPE html>
   .mini-pill.solid-green {{ background: #16A34A; color: #FFF; border-color: #16A34A; }}
   .mini-pill.solid-blue {{ background: #2563EB; color: #FFF; border-color: #2563EB; }}
 
-  /* Flow Diagram */
   .flow-node {{
     background: #F8FAFC; border: 2px solid #CBD5E1; border-radius: 24px;
     padding: 24px 36px; width: 680px; margin: 0 auto;
@@ -163,20 +167,19 @@ html_template = f"""<!DOCTYPE html>
   .flow-node p {{ font-size: 23px; color: #64748B; margin-top: 4px; font-weight: 600; }}
   .flow-arrow {{ font-size: 36px; font-weight: 900; color: #2563EB; margin: 14px 0; }}
 
-  /* Screenshot Viewport (Full Mobile Fit) */
   .shot-card {{
-    width: 820px; background: #FFFFFF; border-radius: 38px; padding: 24px;
+    width: 820px; background: #FFFFFF; border-radius: 36px; padding: 20px;
     box-shadow: 0 32px 75px rgba(15,23,42,0.12); border: 1.5px solid #E2E8F0;
   }}
   .shot-viewport {{
-    width: 100%; height: 920px; border-radius: 26px; overflow: hidden;
+    width: 100%; height: 1040px; border-radius: 24px; overflow: hidden;
     position: relative; background: #0F172A;
   }}
   .shot-viewport img {{ width: 100%; height: 100%; object-fit: contain; }}
   .shot-caption {{
-    margin-top: 20px; background: #0F172A; color: #FFFFFF;
-    border-radius: 20px; padding: 18px 26px; text-align: center;
-    font-size: 30px; font-weight: 800;
+    margin-top: 16px; background: #0F172A; color: #FFFFFF;
+    border-radius: 18px; padding: 16px 24px; text-align: center;
+    font-size: 28px; font-weight: 800;
   }}
   .cursor-wrap {{
     position: absolute; width: 64px; height: 64px; z-index: 10;
@@ -339,7 +342,7 @@ window.renderAt = function(t) {{
   }} else if (s.type === 'screenshot') {{
     const zProg = Math.min(1, Math.max(0, (age - 0.35) / 0.85));
     const ease = zProg * zProg * (3 - 2 * zProg);
-    const curZoom = 1 + ((s.zoom || 1.45) - 1) * ease;
+    const curZoom = 1 + ((s.zoom || 1.12) - 1) * ease;
     const cx = 50 + ((s.tx || 50) - 50) * Math.min(1, age / 0.55);
     const cy = 50 + ((s.ty || 50) - 50) * Math.min(1, age / 0.55);
     const clicked = s.click && age > 0.65;
@@ -379,11 +382,9 @@ window.renderAt = function(t) {{
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(html_template)
 
-# Generate synthetic Pop & Click SFX via FFmpeg
 subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "sine=frequency=520:duration=0.07", "-af", "afade=t=out:st=0.02:d=0.05,volume=0.35", "pop.wav"], check=True)
 subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "sine=frequency=1150:duration=0.045", "-af", "afade=t=out:st=0.01:d=0.035,volume=0.45", "click.wav"], check=True)
 
-# Render 60 FPS video via Playwright + FFmpeg pipe
 ffmpeg_cmd = [
     "ffmpeg", "-y", "-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "fast", "-crf", "20", "silent.mp4"
@@ -394,6 +395,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page(viewport={"width": 1080, "height": 1920})
     page.goto("file://" + os.path.abspath("index.html"))
+    page.wait_for_timeout(1500)
     for frame_idx in range(total_frames):
         t = frame_idx / fps
         page.evaluate(f"window.renderAt({t:.4f})")
@@ -403,7 +405,6 @@ with sync_playwright() as p:
 proc.stdin.close()
 proc.wait()
 
-# Mix Voice + 10% BGM + Scene SFX
 inputs = ["-i", "silent.mp4", "-i", "voice.mp3"]
 has_bgm = os.path.exists("bgm.mp3")
 if has_bgm:
