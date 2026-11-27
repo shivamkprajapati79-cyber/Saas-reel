@@ -48,84 +48,107 @@ s5 = load_screenshot("s5")
 print("Loaded screenshots:", [bool(x) for x in [s1, s2, s3, s4, s5]])
 
 scenes = [
-    # 1. Browser Window Card + Floating Pills (Like video_1 00:00)
+    # 1. Browser Window Card + Floating Pills
     {
         "start": 0.0, "end": 3.4, "type": "browser_card",
         "pill": "⚡ HIDDEN GOOGLE FEATURE", "domain": "phone.google.com",
         "line1": "Show your full-screen", "hi": "photo on every call", "line2": "automatically",
         "sub_pills": ["100% Free", "Inbuilt Feature"], "sfx": "pop"
     },
-    # 2. Animated Flow Diagram (Like video_1 00:14)
+    # 2. Animated Flow Diagram
     {
         "start": 3.4, "end": 6.9, "type": "flow_diagram",
         "pill": "● DIRECT CALLER ID",
         "left": "Your Phone", "mid": "Third-Party App", "right": "Receiver Screen",
         "stat": "100%", "stat_badge": "● PHOTO VISIBLE", "sfx": "click"
     },
-    # 3. Progressive Multi-Pill Card (Like video_2 00:09)
+    # 3. Progressive Multi-Pill Card
     {
         "start": 6.9, "end": 11.9, "type": "progressive_card",
         "title": "Works Everywhere", "subtitle": "No need to save contact number",
         "p1": "● SAVED CONTACTS", "p2": "</> UNSAVED NUMBERS", "p3": "✓ NO EXTRA APP",
         "sfx": "pop"
     },
-    # 4. Rolling Counter + Calendar Day Card (Like video_2 00:04 & 00:15)
+    # 4. Rolling Counter Card
     {
         "start": 11.9, "end": 14.3, "type": "counter_card",
         "top_label": "SETUP TIME REQUIRED", "target": 30, "suffix": " SEC",
         "bottom_label": "COST TO USE", "cost": "₹0 / FREE", "badge": "100% OFFICIAL GOOGLE",
         "sfx": "pop"
     },
-    # 5. Profile Follow + Cursor Click Card (Like first clip)
+    # 5. Profile Follow + Cursor Click Card
     {
         "start": 14.3, "end": 16.6, "type": "follow_card",
         "handle": "@tribhuwanxx", "sub": "Daily Tech & Hidden Tricks",
         "btn": "Follow", "sfx": "click"
     },
-    # 6. Step 1A: Dial Pad
+    # 6. Dial Pad -> 3 Dots -> Settings (Clean UI Step Card before s1)
     {
-        "start": 16.6, "end": 19.1, "type": "screenshot_focus", "img": s1,
-        "badge": "★ STEP 01 • DIAL PAD", "label": "Phone App Open Karein",
-        "tx": 50, "ty": 72, "zoom": 1.12, "click": False, "sfx": "pop"
+        "start": 16.6, "end": 21.3, "type": "keep_in_mind",
+        "title": "Step 1: Open Phone Settings",
+        "item1_t": "Dial Pad Open Karein", "item1_d": "Top-right 3 Dots (⋮) par tap karein",
+        "item2_t": "Settings Chunein", "item2_d": "Phone app ki Settings open karein",
+        "sfx": "pop"
     },
-    # 7. Step 1B: 3 Dots Tap + Zoom
+    # 7. s1: Settings Screen -> Calling Card Option Par Exact Tap!
     {
-        "start": 19.1, "end": 21.3, "type": "screenshot_focus", "img": s1,
-        "badge": "★ STEP 01 • TOP RIGHT", "label": "Three Dots Par Tap Karein",
-        "tx": 88, "ty": 11, "zoom": 1.55, "click": True, "sfx": "click"
+        "start": 21.3, "end": 26.3, "type": "screenshot_focus", "img": s1,
+        "badge": "★ STEP 02 • SETTINGS", "label": "Calling Card Option Par Tap Karein",
+        "tx": 45, "ty": 78, "zoom": 1.25, "click": True, "sfx": "click"
     },
-    # 8. Step 1C: Settings Tap + Zoom
+    # 8. s2: Calling Card Screen -> Right Side 'Create' Button Par Exact Tap!
     {
-        "start": 21.3, "end": 23.3, "type": "screenshot_focus", "img": s1,
-        "badge": "★ STEP 01 • MENU", "label": "Settings Par Tap Karein",
-        "tx": 74, "ty": 23, "zoom": 1.60, "click": True, "sfx": "click"
+        "start": 26.3, "end": 28.6, "type": "screenshot_focus", "img": s2,
+        "badge": "★ STEP 03 • CREATE", "label": "Right Side 'Create' Par Tap Karein",
+        "tx": 83, "ty": 48, "zoom": 1.28, "click": True, "sfx": "click"
     },
-    # 9. Step 2: Calling Card Tap + Zoom
-    {
-        "start": 23.3, "end": 26.3, "type": "screenshot_focus", "img": s2,
-        "badge": "★ STEP 02 • SETTINGS", "label": "Calling Card Par Tap Karein",
-        "tx": 50, "ty": 54, "zoom": 1.48, "click": True, "sfx": "click"
-    },
-    # 10. Step 3A: Create Tap
-    {
-        "start": 26.3, "end": 28.6, "type": "screenshot_focus", "img": s3,
-        "badge": "★ STEP 03 • SETUP", "label": "Create Par Tap Karein",
-        "tx": 50, "ty": 66, "zoom": 1.45, "click": True, "sfx": "click"
-    },
-    # 11. Step 3B: Gmail Select
+    # 9. s3: Gmail & Card Setup Screen
     {
         "start": 28.6, "end": 31.3, "type": "screenshot_focus", "img": s3,
-        "badge": "★ STEP 03 • ACCOUNT", "label": "Apni Gmail Select Karein",
-        "tx": 50, "ty": 52, "zoom": 1.52, "click": True, "sfx": "click"
+        "badge": "★ STEP 03 • GMAIL", "label": "Apni Gmail Select Karein",
+        "tx": 50, "ty": 72, "zoom": 1.20, "click": True, "sfx": "click"
     },
-    # 12. Step 4: Gallery Photo Upload
+    # 10. s4: Gallery Photo Uploaded (Clean Full Preview - No Face Block!)
     {
         "start": 31.3, "end": 34.8, "type": "screenshot_focus", "img": s4,
-        "badge": "★ STEP 04 • CUSTOMIZE", "label": "Gallery Se Photo Upload Karein",
-        "tx": 50, "ty": 48, "zoom": 1.42, "click": True, "sfx": "click"
+        "badge": "★ STEP 04 • PHOTO UPLOADED", "label": "Gallery Se Photo Lagakar Save Karein",
+        "tx": 50, "ty": 50, "zoom": 1.15, "click": False, "sfx": "pop"
     },
-    # 13. Bonus Privacy Intro (Keep in Mind Stack Card)
+    # 11. Bonus Privacy Intro
     {
+        "start": 34.8, "end": 37.5, "type": "keep_in_mind",
+        "title": "Hidden Privacy Control",
+        "item1_t": "Full Control", "item1_d": "Decide who sees your calling card",
+        "item2_t": "2 Smart Modes", "item2_d": "Only Contacts ya Everyone",
+        "sfx": "pop"
+    },
+    # 12. s5: Contacts Option
+    {
+        "start": 37.5, "end": 40.5, "type": "screenshot_focus", "img": s5,
+        "badge": "★ PRIVACY OPTION 1", "label": "Sirf Contacts Chuno",
+        "tx": 45, "ty": 52, "zoom": 1.25, "click": True, "sfx": "click"
+    },
+    # 13. s5: Everyone Option
+    {
+        "start": 40.5, "end": 43.5, "type": "screenshot_focus", "img": s5,
+        "badge": "★ PRIVACY OPTION 2", "label": "Ya Everyone Select Karo",
+        "tx": 45, "ty": 64, "zoom": 1.25, "click": True, "sfx": "click"
+    },
+    # 14. Final Result Browser Card
+    {
+        "start": 43.5, "end": 46.8, "type": "browser_card",
+        "pill": "✓ SETUP COMPLETE", "domain": "callingcard.google.com",
+        "line1": "Your photo now shows", "hi": "live on every call", "line2": "automatically!",
+        "sub_pills": ["Contacts", "Everyone", "HD Photo"], "sfx": "pop"
+    },
+    # 15. Final Follow CTA
+    {
+        "start": 46.8, "end": 55.0, "type": "follow_card",
+        "handle": "@tribhuwanxx", "sub": "Try Karne Se Pehle Follow Dabao!",
+        "btn": "Following ✓", "sfx": "click"
+    }
+]
+
         "start": 34.8, "end": 37.5, "type": "keep_in_mind",
         "title": "Hidden Privacy Control",
         "item1_t": "Full Control", "item1_d": "Decide who sees your calling card",
@@ -281,7 +304,7 @@ html_template = f"""
     width: 100%; height: 920px; border-radius: 24px; overflow: hidden;
     position: relative; background: #0F172A;
   }}
-  .shot-viewport img {{ width: 100%; height: 100%; object-fit: cover; }}
+  .shot-viewport img {{ width: 100%; height: 100%; object-fit: contain; }}
   .spotlight-ring {{
     position: absolute; width: 170px; height: 170px; border-radius: 50%;
     border: 6px solid #FFFFFF;
