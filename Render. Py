@@ -36,10 +36,15 @@ else:
     config = {
         "header_title": "2 MIND-BLOWING WEBSITES",
         "scenes": [
-            {"start": 0.0, "end": 6.0, "type": "stat_card", "badge": "HIDDEN GEMS", "big_number": "02", "subtext": "Websites That Will Blow Your Mind"},
-            {"start": 6.0, "end": 22.0, "type": "pointer_card", "url": "pointerpointer.com", "label": "Cursor Jahan, Ungli Wahan!"},
-            {"start": 22.0, "end": 39.0, "type": "zoom_card", "url": "zoomquilt.org", "label": "Endless Parallel World Zoom"},
-            {"start": 39.0, "end": 56.0, "type": "cta_card", "handle": "@tribhuwanxx", "button_text": "Comment 'LINK' for DM"}
+            {"start": 0.0, "end": 6.0, "type": "stat_card", "badge": "HIDDEN GEMS", "big_number": "02", "subtext": "Aisi Websites Jo Dimag Hila Dengi"},
+            {"start": 6.0, "end": 11.0, "type": "pointer_card", "url": "pointerpointer.com", "label": "Step 1: Website Open Karein"},
+            {"start": 11.0, "end": 16.5, "type": "terminal_card", "command": "track --cursor-position", "output": "✓ Found Photo Pointing At Cursor!"},
+            {"start": 16.5, "end": 22.0, "type": "flow_card", "status": "MOBILE + PC", "from_label": "Screen Par Kahin Bhi Tap Karein", "to_label": "Har Baar Nayi Photo Milegi"},
+            {"start": 22.0, "end": 28.0, "type": "zoom_card", "url": "zoomquilt.org", "label": "Infinite Parallel World"},
+            {"start": 28.0, "end": 34.0, "type": "stat_card", "badge": "NEVER ENDING", "big_number": "∞", "subtext": "Zoom Karte Raho, Kabhi Khatam Nahi Hoga"},
+            {"start": 34.0, "end": 39.5, "type": "flow_card", "status": "TRY IT NOW", "from_label": "Normal Websites", "to_label": "Endless Visual Loop"},
+            {"start": 39.5, "end": 46.5, "type": "cta_card", "handle": "@tribhuwanxx", "button_text": "Comment 'LINK' for Direct DM"},
+            {"start": 46.5, "end": 56.0, "type": "flow_card", "status": "FOLLOW & SHARE", "from_label": "Follow @tribhuwanxx", "to_label": "Apne Dost Ko Share Karein"}
         ]
     }
 
@@ -157,6 +162,20 @@ html_template = f"""
             <div style="width:260px;height:260px;border:8px solid #38BDF8;border-radius:32px;transform:scale(${{z}});opacity:${{1.6-z*0.4}};"></div>
             <div style="position:absolute;color:#FFFFFF;font-size:34px;font-weight:800;">∞ ${{s.label}}</div>
           </div>
+        </div>`;
+      }} else if (s.type === 'terminal_card') {{
+        const chars = Math.min(s.command.length, Math.floor(age * 28));
+        const typed = s.command.slice(0, chars);
+        const showOut = chars >= s.command.length ? `<div style="font-size:32px;color:#4ADE80;margin-top:20px;">${{s.output}}</div>` : '';
+        stageEl.innerHTML = `<div style="width:920px;background:#0F172A;color:#F8FAFC;border-radius:32px;padding:50px;text-align:left;font-family:monospace;transform:scale(${{scale}})">
+          <div style="font-size:36px;color:#38BDF8;">$ ${{typed}}▌</div>${{showOut}}
+        </div>`;
+      }} else if (s.type === 'flow_card') {{
+        stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
+          <div class="badge">${{s.status}}</div>
+          <div style="background:#F8FAFC;border:2px solid #CBD5E1;border-radius:24px;padding:30px;font-size:36px;font-weight:800;margin:15px 0;">${{s.from_label}}</div>
+          <div style="font-size:48px;color:#2563EB;font-weight:900;">↓</div>
+          <div style="background:#EFF6FF;border:2px solid #2563EB;border-radius:24px;padding:30px;font-size:36px;font-weight:800;color:#2563EB;margin:15px 0;">${{s.to_label}</div>
         </div>`;
       }} else if (s.type === 'cta_card') {{
         stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
