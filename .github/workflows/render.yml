@@ -23,7 +23,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          pip install openai-whisper playwright
+          pip install playwright faster-whisper
           playwright install chromium
 
       - name: Render Video
