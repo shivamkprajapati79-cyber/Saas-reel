@@ -149,38 +149,6 @@ scenes = [
     }
 ]
 
-        "start": 34.8, "end": 37.5, "type": "keep_in_mind",
-        "title": "Hidden Privacy Control",
-        "item1_t": "Full Control", "item1_d": "Decide who sees your calling card",
-        "item2_t": "2 Smart Modes", "item2_d": "Only Contacts ya Everyone",
-        "sfx": "pop"
-    },
-    # 14. Step 5A: Contacts Option
-    {
-        "start": 37.5, "end": 40.5, "type": "screenshot_focus", "img": s5,
-        "badge": "★ PRIVACY OPTION 1", "label": "Sirf Contacts Chuno",
-        "tx": 45, "ty": 52, "zoom": 1.50, "click": True, "sfx": "click"
-    },
-    # 15. Step 5B: Everyone Option
-    {
-        "start": 40.5, "end": 43.5, "type": "screenshot_focus", "img": s5,
-        "badge": "★ PRIVACY OPTION 2", "label": "Ya Everyone Select Karo",
-        "tx": 45, "ty": 64, "zoom": 1.52, "click": True, "sfx": "click"
-    },
-    # 16. Final Result Browser Card
-    {
-        "start": 43.5, "end": 46.8, "type": "browser_card",
-        "pill": "✓ SETUP COMPLETE", "domain": "callingcard.google.com",
-        "line1": "Your photo now shows", "hi": "live on every call", "line2": "automatically!",
-        "sub_pills": ["Contacts", "Everyone", "HD Photo"], "sfx": "pop"
-    },
-    # 17. Final Follow + Comment DM Flow CTA
-    {
-        "start": 46.8, "end": 55.0, "type": "follow_card",
-        "handle": "@tribhuwanxx", "sub": "Try Karne Se Pehle Follow Dabao!",
-        "btn": "Following ✓", "sfx": "click"
-    }
-]
 
 fps = 60
 total_frames = int(total_duration * fps)
