@@ -22,8 +22,8 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra
-          pip install playwright faster-whisper indic-transliteration
+          sudo apt-get install -y ffmpeg fonts-noto-core
+          pip install playwright faster-whisper
           playwright install chromium
 
       - name: Render Video
