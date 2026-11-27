@@ -1,5 +1,4 @@
 import base64, glob, json, math, os, re, subprocess
-from faster_whisper import WhisperModel
 from playwright.sync_api import sync_playwright
 
 def load_screenshot(base_name):
@@ -12,7 +11,6 @@ def load_screenshot(base_name):
     with open(path, "rb") as f:
         return f"data:{mime};base64," + base64.b64encode(f.read()).decode("utf-8")
 
-# Aapki exact voiceover script clean Hinglish mein
 SCRIPT_LINES = [
     "Aapko pata hai ki",
     "Google ki ek hidden setting se,",
@@ -60,34 +58,14 @@ def get_duration(path):
 voice_dur = get_duration("voice.mp3")
 total_duration = max(55.0, voice_dur + 0.8)
 
-# Whisper se exact speech start, end aur word timing nikalna
-model = WhisperModel("base", device="cpu", compute_type="int8")
-segments, _ = model.transcribe("voice.mp3", word_timestamps=True)
+all_words = [w for line in SCRIPT_LINES for w in line.split()]
+total_w = len(all_words)
+step = voice_dur / total_w
 
-detected_times = []
-for seg in segments:
-    if seg.words:
-        for w in seg.words:
-            detected_times.append((max(0.0, w.start - 0.06), w.end))
-
-all_script_words = [w for line in SCRIPT_LINES for w in line.split()]
-N = max(1, len(all_script_words))
-
-if len(detected_times) >= 2:
-    speech_start = detected_times[0][0]
-    speech_end = detected_times[-1][1]
-    mapped_times = []
-    for i in range(N):
-        pos = (i / max(1, N - 1)) * (len(detected_times) - 1)
-        lo = int(math.floor(pos))
-        hi = min(len(detected_times) - 1, lo + 1)
-        frac = pos - lo
-        ws = detected_times[lo][0] * (1 - frac) + detected_times[hi][0] * frac
-        we = detected_times[lo][1] * (1 - frac) + detected_times[hi][1] * frac
-        mapped_times.append((ws, max(ws + 0.12, we)))
-else:
-    step = voice_dur / N
-    mapped_times = [(i * step, (i + 1) * step) for i in range(N)]
+mapped_times = [
+    (round(i * step, 4), round((i + 1) * step, 4))
+    for i in range(total_w)
+]
 
 captions = []
 hi_keywords = {
@@ -97,13 +75,13 @@ hi_keywords = {
 }
 
 w_cursor = 0
-for line in SCRIPT_LINES:
+for idx_line, line in enumerate(SCRIPT_LINES):
     words = line.split()
     n = len(words)
     line_times = mapped_times[w_cursor : w_cursor + n]
     w_cursor += n
-    start_t = line_times[0][0]
-    end_t = mapped_times[w_cursor][0] if w_cursor < len(mapped_times) else (line_times[-1][1] + 0.6)
+    start_t = 0.0 if idx_line == 0 else line_times[0][0]
+    end_t = mapped_times[w_cursor][0] if w_cursor < len(mapped_times) else (total_duration + 1.0)
     captions.append({
         "start": start_t,
         "end": end_t,
@@ -134,6 +112,7 @@ scenes = [
 
 fps = 60
 total_frames = int(total_duration * fps)
+
 html_template = f"""<!DOCTYPE html>
 <html>
 <head>
@@ -303,16 +282,14 @@ const cursorSvg = `<svg viewBox="0 0 36 36" fill="none">
 
 window.renderAt = function(t) {{
   const capEl = document.getElementById('cap');
-  const ac = captions.find(c => t >= c.start && t < c.end);
+  const ac = captions.find(c => t >= c.start && t < c.end) || captions[captions.length - 1];
   if (ac) {{
-    const visibleCount = ac.word_starts ? Math.max(1, ac.word_starts.filter(ws => t >= ws).length) : 1;
+    const visibleCount = ac.word_starts ? Math.max(1, ac.word_starts.filter(ws => t >= ws).length) : ac.words.length;
     const shown = ac.words.slice(0, visibleCount);
     capEl.innerHTML = shown.map((w, idx) => {{
       const isHi = (ac.hi || []).includes(idx);
       return isHi ? `<span class="hi">${{w}}</span>` : w;
     }}).join(' ');
-  }} else {{
-    capEl.innerHTML = '';
   }}
 
   const s = scenes.find(sc => t >= sc.start && t < sc.end) || scenes[scenes.length - 1];
@@ -410,7 +387,7 @@ window.renderAt = function(t) {{
         </div>
         <div class="shot-caption">${{s.label}}</div>
       </div>`;
-  }} else if (s.type === 'follow_cta') {{
+    }} else if (s.type === 'follow_cta') {{
     const clicked = age > 0.75;
     stageEl.innerHTML = `
       <div class="saas-card" style="transform:scale(${{scale}})">
