@@ -175,7 +175,7 @@ html_template = f"""
           <div class="badge">${{s.status}}</div>
           <div style="background:#F8FAFC;border:2px solid #CBD5E1;border-radius:24px;padding:30px;font-size:36px;font-weight:800;margin:15px 0;">${{s.from_label}}</div>
           <div style="font-size:48px;color:#2563EB;font-weight:900;">↓</div>
-          <div style="background:#EFF6FF;border:2px solid #2563EB;border-radius:24px;padding:30px;font-size:36px;font-weight:800;color:#2563EB;margin:15px 0;">${{s.to_label}</div>
+          <div style="background:#EFF6FF;border:2px solid #2563EB;border-radius:24px;padding:30px;font-size:36px;font-weight:800;color:#2563EB;margin:15px 0;">${{s.to_label}}</div>
         </div>`;
       }} else if (s.type === 'cta_card') {{
         stageEl.innerHTML = `<div class="ui-card" style="transform:scale(${{scale}})">
