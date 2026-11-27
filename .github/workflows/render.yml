@@ -22,7 +22,7 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-noto-core
           pip install playwright faster-whisper
           playwright install chromium
 
@@ -34,4 +34,4 @@ jobs:
         with:
           name: final-reel
           path: final_reel.mp4
-          
+         
